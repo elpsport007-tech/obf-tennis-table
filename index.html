@@ -21,7 +21,13 @@ button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 
 .serve{display:flex;align-items:center;justify-content:center;color:#111;font-size:clamp(25px,4vw,42px);font-weight:900}
 .serve.off{visibility:hidden}
 .score-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:clamp(28px,5vw,52px);font-weight:900;font-variant-numeric:tabular-nums}
-.score-cell.points{color:#111}.score-cell.sets{background:linear-gradient(180deg,#ffe58a,#ffc72f);color:#151515}
+.score-cell.points{color:#111}.score-cell.sets{background:var(--sets-bg,linear-gradient(180deg,#ffe58a,#ffc72f));color:var(--sets-text,#151515)}
+.player-row{background:var(--row-bg,linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%))}
+.player-name{color:var(--name-text,#111)}
+.flag{background:var(--flag-bg,#f6f7f8)}
+.score-cell.points{background:var(--points-bg,linear-gradient(180deg,#fff,#d7dce0));color:var(--points-text,#111)}
+.serve{color:var(--serve-color,#111)}
+.league-tag{background:var(--title-bg,#e8edf0);color:var(--title-text,#111820)}
 .col-head{display:grid;grid-template-columns:clamp(52px,8vw,82px) minmax(0,1fr) clamp(44px,7vw,72px) clamp(58px,9vw,92px) clamp(58px,9vw,92px);height:26px;background:#202a32;color:#fff;align-items:center;text-align:center;font-size:10px;font-weight:800;letter-spacing:1px}
 .col-head span:nth-child(2){text-align:left;padding-left:12px}
 #controller{max-width:680px;margin:0 auto;padding:18px;color:#f4f7fb}
@@ -73,6 +79,19 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
    <label>Bendera pemain B</label><select id="flagB"><option value="🇯🇵">🇯🇵 Jepang</option><option value="🇮🇩">🇮🇩 Indonesia</option><option value="🇨🇳">🇨🇳 China</option><option value="🇰🇷">🇰🇷 Korea Selatan</option><option value="🇸🇬">🇸🇬 Singapura</option><option value="🇲🇾">🇲🇾 Malaysia</option><option value="🇹🇭">🇹🇭 Thailand</option><option value="🇮🇳">🇮🇳 India</option><option value="🇩🇪">🇩🇪 Jerman</option><option value="🇫🇷">🇫🇷 Prancis</option><option value="🏳️">🏳️ Lainnya</option></select>
    <label>Judul papan skor (bisa diubah)</label><input id="boardTitle" maxlength="32" value="ELP Sport" placeholder="Contoh: ELP Sport">
    <button id="saveNames" class="secondary" style="width:100%;margin-top:12px">Simpan nama, bendera, dan judul</button>
+   <h3 style="margin:20px 0 8px">Pengaturan warna papan skor</h3>
+   <div class="players">
+    <div><label>Latar nama pemain</label><input type="color" id="colorRow" value="#e8ebed"></div>
+    <div><label>Teks nama pemain</label><input type="color" id="colorName" value="#111111"></div>
+    <div><label>Latar poin</label><input type="color" id="colorPoints" value="#d7dce0"></div>
+    <div><label>Teks poin</label><input type="color" id="colorPointsText" value="#111111"></div>
+    <div><label>Latar set</label><input type="color" id="colorSets" value="#ffc72f"></div>
+    <div><label>Teks set</label><input type="color" id="colorSetsText" value="#151515"></div>
+    <div><label>Warna indikator servis</label><input type="color" id="colorServe" value="#111111"></div>
+    <div><label>Latar judul ELP Sport</label><input type="color" id="colorTitle" value="#e8edf0"></div>
+    <div><label>Teks judul ELP Sport</label><input type="color" id="colorTitleText" value="#111820"></div>
+   </div>
+   <button id="saveColors" class="primary" style="width:100%;margin-top:12px">Simpan warna papan skor</button>
   </div>
   <div class="card"><div class="players">
    <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="bigscore" id="cScoreA">0</div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
@@ -100,7 +119,8 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
-const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",status:"MATCH IN PROGRESS",title:"ELP Sport"};
+const defaultTheme={row:"#e8ebed",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
+const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport"};
 let state={...initial}, previous=null;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
@@ -113,6 +133,13 @@ function render(s){
   $(map[k]).textContent=state[k];
  });
  $("dTitle").textContent=state.title||"ELP Sport";
+ const t={...defaultTheme,...(state.theme||{})};
+ const root=document.documentElement;
+ root.style.setProperty("--row-bg",t.row);root.style.setProperty("--name-text",t.name);
+ root.style.setProperty("--points-bg",t.points);root.style.setProperty("--points-text",t.pointsText);
+ root.style.setProperty("--sets-bg",t.sets);root.style.setProperty("--sets-text",t.setsText);
+ root.style.setProperty("--serve-color",t.serve);root.style.setProperty("--title-bg",t.title);root.style.setProperty("--title-text",t.titleText);
+ if(!isDisplay){const ids={row:"colorRow",name:"colorName",points:"colorPoints",pointsText:"colorPointsText",sets:"colorSets",setsText:"colorSetsText",serve:"colorServe",title:"colorTitle",titleText:"colorTitleText"};for(const [k,id] of Object.entries(ids))$(id).value=t[k];}
  $("dServeA").classList.toggle("off",state.serve!=="A");$("dServeB").classList.toggle("off",state.serve!=="B");
  if(!isDisplay){
   $("cNameA").textContent=state.nameA;$("cNameB").textContent=state.nameB;
@@ -131,14 +158,31 @@ $("loginBtn").onclick=async()=>{showErr("loginError","");try{await auth.signInWi
 auth.onAuthStateChanged(async user=>{if(isDisplay)return;$("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);if(user){try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}}});
 $("logoutBtn").onclick=()=>auth.signOut();
 async function change(mutator){if(!auth.currentUser){showErr("appError","Silakan login terlebih dahulu.");return;}try{const snap=await ref.once("value");const current={...initial,...(snap.val()||{})};previous={...current};const next=mutator({...current});await ref.set(next);}catch(e){showErr("appError","Gagal menyimpan: "+e.message);}}
-function point(side,delta){change(s=>{const key=side==="A"?"scoreA":"scoreB";s[key]=Math.max(0,Number(s[key]||0)+delta);if((s.scoreA>=11||s.scoreB>=11)&&Math.abs(s.scoreA-s.scoreB)>=2){if(s.scoreA>s.scoreB)s.setsA++;else s.setsB++;s.status=s.setsA===3||s.setsB===3?"MATCH FINISHED":"SET FINISHED";s.scoreA=0;s.scoreB=0;}else{s.status="MATCH IN PROGRESS";}return s;});}
+function serviceFor(s){
+ const start=s.gameStartServer||"A", total=Number(s.scoreA||0)+Number(s.scoreB||0);
+ const deuce=Number(s.scoreA||0)>=10&&Number(s.scoreB||0)>=10;
+ const switches=deuce?Math.max(0,total-20):Math.floor(total/2);
+ return switches%2===0?start:(start==="A"?"B":"A");
+}
+function point(side,delta){change(s=>{
+ const key=side==="A"?"scoreA":"scoreB";s[key]=Math.max(0,Number(s[key]||0)+delta);
+ if((s.scoreA>=11||s.scoreB>=11)&&Math.abs(s.scoreA-s.scoreB)>=2){
+  if(s.scoreA>s.scoreB)s.setsA++;else s.setsB++;
+  const finished=s.setsA===3||s.setsB===3;
+  s.status=finished?"MATCH FINISHED":"SET FINISHED";
+  const nextStarter=s.gameStartServer==="A"?"B":"A";
+  s.scoreA=0;s.scoreB=0;s.gameStartServer=nextStarter;s.serve=nextStarter;
+ }else{s.status="MATCH IN PROGRESS";s.serve=serviceFor(s);}
+ return s;
+});}
 $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA").onclick=()=>point("A",-1);$("minusB").onclick=()=>point("B",-1);
 $("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",flagA:$("flagA").value,flagB:$("flagB").value,title:$("boardTitle").value.trim()||"ELP Sport"}));
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 $("newSet").onclick=()=>{if(confirm("Reset poin set saat ini?"))change(s=>({...s,scoreA:0,scoreB:0,status:"MATCH IN PROGRESS"}));};
 $("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB}));};
-$("serve").onclick=()=>change(s=>({...s,serve:s.serve==="A"?"B":"A"}));
-$("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,flagA:s.flagB,flagB:s.flagA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA,serve:s.serve==="A"?"B":"A"}));
+$("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
+$("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
+$("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,flagA:s.flagB,flagB:s.flagA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA,serve:s.serve==="A"?"B":"A",gameStartServer:s.gameStartServer==="A"?"B":"A"}));
 </script>
 </body>
 </html>
