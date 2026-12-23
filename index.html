@@ -7,14 +7,14 @@
 <style>
 :root{--ink:#101820;--muted:#56616b;--line:#aab2b8;--blue:#1674c8;--red:#d93445;--gold:#ffca45}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
-body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode,#display{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode{min-height:0!important;height:auto!important}body.display-mode{overflow:hidden!important}
+body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode,#display{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode{min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important}body.display-mode{overflow:hidden!important}#display{position:relative;display:flex;min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden;background:transparent!important}#display .score-wrap{margin:0!important;padding:0!important;width:100%!important;filter:drop-shadow(0 5px 7px #0007)}
 button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 15px;font-weight:700;cursor:pointer}
 .hidden{display:none!important}
 #display{min-height:0;height:auto;width:100%;display:flex;align-items:center;justify-content:center;padding:0;background:transparent!important}
 .score-wrap{width:min(1120px,100%);filter:drop-shadow(0 5px 7px #0007)}
 .league-tag{display:inline-flex;align-items:center;height:32px;padding:0 20px;background:#e8edf0;color:#111820;font-size:clamp(12px,2vw,19px);font-weight:900;letter-spacing:.7px;border:1px solid #aab2b8;border-bottom:0}
 .scoreboard{overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
-.player-row{height:clamp(58px,8.5vw,88px);display:grid;grid-template-columns:clamp(52px,8vw,82px) minmax(0,1fr) clamp(44px,7vw,72px) clamp(58px,9vw,92px) clamp(58px,9vw,92px);align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
+.player-row{height:clamp(58px,8.5vw,88px);display:grid;grid-template-columns:minmax(0,1fr) clamp(44px,7vw,72px) clamp(58px,9vw,92px) clamp(58px,9vw,92px);align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
 .player-row:last-child{border-bottom:0}
 .flag{display:flex;align-items:center;justify-content:center;font-size:clamp(27px,4vw,42px);background:#f6f7f8;border-right:1px solid #b7bec3}
 .player-name{display:flex;align-items:center;min-width:0;padding:0 clamp(9px,2vw,22px);font-size:clamp(18px,3.3vw,35px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -43,7 +43,7 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
 .add{width:100%;background:#147fe8;color:white;font-size:22px;padding:14px}.sub{width:100%;margin-top:8px;background:#263b53;color:white}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{width:100%}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 #appError{color:#ff9ba4;font-size:13px;white-space:pre-wrap}
-@media(max-width:520px){#display{padding:0 2vw 8vh}.player-row{grid-template-columns:46px minmax(0,1fr) 34px 54px 54px}.col-head{grid-template-columns:46px minmax(0,1fr) 34px 54px 54px}.player-name{padding:0 8px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
+@media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,1fr) 34px 54px 54px}.col-head{grid-template-columns:minmax(0,1fr) 34px 54px 54px}.player-name{padding:0 8px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
 </style>
 </head>
 <body>
@@ -52,11 +52,11 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
   <div class="league-tag" id="dTitle">ELP Sport</div>
   <div class="scoreboard">
    <div class="player-row">
-    <div class="flag" id="dFlagA">🇮🇩</div><div class="player-name" id="dNameA">PLAYER A</div>
+    <div class="player-name" id="dNameA">PLAYER A</div>
     <div class="serve" id="dServeA">◀</div><div class="score-cell sets" id="dSetsA">0</div><div class="score-cell points" id="dScoreA">0</div>
    </div>
    <div class="player-row">
-    <div class="flag" id="dFlagB">🇯🇵</div><div class="player-name" id="dNameB">PLAYER B</div>
+    <div class="player-name" id="dNameB">PLAYER B</div>
     <div class="serve off" id="dServeB">◀</div><div class="score-cell sets" id="dSetsB">0</div><div class="score-cell points" id="dScoreB">0</div>
    </div>
   </div>
