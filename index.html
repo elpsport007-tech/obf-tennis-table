@@ -7,10 +7,10 @@
 <style>
 :root{--ink:#101820;--muted:#56616b;--line:#aab2b8;--blue:#1674c8;--red:#d93445;--gold:#ffca45}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
-body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}
+body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode,#display{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode{min-height:0!important;height:auto!important}body.display-mode{overflow:hidden!important}
 button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 15px;font-weight:700;cursor:pointer}
 .hidden{display:none!important}
-#display{min-height:100vh;width:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 2.2vw 5vh;background:transparent}
+#display{min-height:0;height:auto;width:100%;display:flex;align-items:center;justify-content:center;padding:0;background:transparent!important}
 .score-wrap{width:min(1120px,100%);filter:drop-shadow(0 5px 7px #0007)}
 .league-tag{display:inline-flex;align-items:center;height:32px;padding:0 20px;background:#e8edf0;color:#111820;font-size:clamp(12px,2vw,19px);font-weight:900;letter-spacing:.7px;border:1px solid #aab2b8;border-bottom:0}
 .scoreboard{overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
