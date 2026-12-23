@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TT Live Score</title>
+<style>
+:root{--bg:#07111f;--panel:#101f32;--line:#29405a;--text:#f4f7fb;--muted:#9fb0c4;--blue:#1687ff;--red:#ed3d50;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:#07111f;color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input{font:inherit}button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}
+#display{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:3vw;background:transparent}
+.scoreboard{width:min(1100px,100%);background:linear-gradient(135deg,#0b1727,#142943);border:2px solid #36516e;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px #0008}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#071321;border-bottom:1px solid var(--line);letter-spacing:2px;font-weight:800}
+.brand{color:var(--gold)}.live{color:#ff6674;font-size:13px}.match{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:14px;padding:22px}
+.player{min-width:0}.player.right{text-align:right}.name{font-size:clamp(18px,3.4vw,34px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.country{font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:1px}
+.points{font-size:clamp(54px,11vw,112px);font-weight:900;line-height:1;color:white;text-align:center;min-width:1.1em;text-shadow:0 3px 18px #0008}
+.points.a{color:#6db8ff}.points.b{color:#ff7885}.vs{color:#7890aa;font-size:14px;font-weight:900}
+.bottom{display:flex;justify-content:center;gap:10px;align-items:center;padding:12px 18px;background:#091727;border-top:1px solid var(--line);flex-wrap:wrap}
+.sets{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}.setpill{background:#1c3048;border:1px solid #39536f;border-radius:7px;padding:6px 11px;color:white;font-weight:800}
+.status{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px}
+#controller{max-width:620px;margin:0 auto;padding:18px}
+.card{background:#101f32;border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+h1{font-size:22px;margin:4px 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;background:#081625;color:white}
+.primary{background:var(--blue);color:white}.secondary{background:#263b53;color:white}.danger{background:#a82c3a;color:white}
+.loginrow{display:grid;grid-template-columns:1fr;gap:10px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.playerbox{background:#0a1929;border:1px solid #29405a;border-radius:12px;padding:12px;text-align:center}
+.playerbox h2{font-size:16px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigscore{font-size:42px;font-weight:900;margin:4px 0 12px}
+.add{width:100%;background:#147fe8;color:white;font-size:22px;padding:14px}
+.sub{width:100%;margin-top:8px;background:#263b53;color:white}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.actions button{width:100%}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+#appError{color:#ff9ba4;font-size:13px;white-space:pre-wrap}
+.hidden{display:none!important}
+@media(max-width:520px){.match{padding:18px 10px;gap:6px}.top{padding:10px 12px}.players{gap:8px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<section id="display" class="hidden">
+ <div class="scoreboard">
+  <div class="top"><span class="brand">TT LIVE SCORE</span><span class="live">● LIVE MATCH</span></div>
+  <div class="match">
+   <div class="player"><div class="name" id="dNameA">PLAYER A</div><div class="country">HOME</div></div>
+   <div class="points a" id="dScoreA">0</div>
+   <div class="vs">VS</div>
+   <div class="points b" id="dScoreB">0</div>
+   <div class="player right"><div class="name" id="dNameB">PLAYER B</div><div class="country">AWAY</div></div>
+  </div>
+  <div class="bottom"><span class="sets">SETS <b class="setpill" id="dSetsA">0</b> — <b class="setpill" id="dSetsB">0</b></span><span class="status" id="dStatus">MATCH IN PROGRESS</span></div>
+ </div>
+</section>
+
+<section id="controller" class="hidden">
+ <h1>🏓 TT Live Score — Controller</h1>
+ <p class="muted">Masuk menggunakan akun Firebase yang sudah terdaftar. Gunakan HP ini untuk mengendalikan skor; Nokia 5.4 menampilkan mode Display.</p>
+ <div id="login" class="card">
+  <h2>Login pengendali</h2>
+  <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Email Firebase">
+  <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+  <button id="loginBtn" class="primary" style="width:100%;margin-top:14px">Login</button>
+  <p id="loginError" class="muted"></p>
+ </div>
+ <div id="panel" class="hidden">
+  <div class="card">
+   <div class="row"><div><b>Status koneksi</b><div class="muted" id="connection">Menghubungkan…</div></div><button id="logoutBtn" class="secondary">Keluar</button></div>
+  </div>
+  <div class="card">
+   <h2>Nama pemain</h2>
+   <label>Pemain A</label><input id="nameA" maxlength="24" value="PLAYER A">
+   <label>Pemain B</label><input id="nameB" maxlength="24" value="PLAYER B">
+   <button id="saveNames" class="secondary" style="width:100%;margin-top:12px">Simpan nama</button>
+  </div>
+  <div class="card">
+   <div class="players">
+    <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="bigscore" id="cScoreA">0</div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
+    <div class="playerbox"><h2 id="cNameB">PLAYER B</h2><div class="bigscore" id="cScoreB">0</div><button class="add" id="addB">+1</button><button class="sub" id="minusB">−1</button></div>
+   </div>
+   <div class="row" style="margin-top:14px"><div class="muted">Set A: <b id="cSetsA">0</b></div><div class="muted">Set B: <b id="cSetsB">0</b></div><div class="muted">Target: 11 poin</div></div>
+   <div class="actions"><button id="undo" class="secondary">↶ Undo</button><button id="newSet" class="secondary">Reset poin set</button></div>
+   <div class="actions"><button id="resetMatch" class="danger">Reset pertandingan</button><button id="swap" class="secondary">Tukar sisi</button></div>
+   <p class="muted">Set dimenangkan pada 11 poin dengan selisih minimal 2. Pertandingan best of 5 (3 set kemenangan).</p>
+  </div>
+ </div>
+ <p id="appError"></p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAwA-TG2f7gsBOVl8qZFF3KyUakU-RmEUw",
+  authDomain: "tt-live-score-cf4cd.firebaseapp.com",
+  databaseURL: "https://tt-live-score-cf4cd-default-rtdb.firebaseio.com",
+  projectId: "tt-live-score-cf4cd",
+  storageBucket: "tt-live-score-cf4cd.firebasestorage.app",
+  messagingSenderId: "682402698838",
+  appId: "1:682402698838:web:175db7670f82f09b5e0df7"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
+const initial={nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,status:"MATCH IN PROGRESS"};
+let state={...initial}, previous=null;
+const $=id=>document.getElementById(id);
+const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
+$("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
+function render(s){
+ state={...initial,...(s||{})};
+ ["nameA","nameB","scoreA","scoreB","setsA","setsB","status"].forEach(k=>{
+  const map={nameA:"dNameA",nameB:"dNameB",scoreA:"dScoreA",scoreB:"dScoreB",setsA:"dSetsA",setsB:"dSetsB",status:"dStatus"};
+  $(map[k]).textContent=state[k];
+ });
+ if(!isDisplay){
+  $("cNameA").textContent=state.nameA;$("cNameB").textContent=state.nameB;
+  $("cScoreA").textContent=state.scoreA;$("cScoreB").textContent=state.scoreB;
+  $("cSetsA").textContent=state.setsA;$("cSetsB").textContent=state.setsB;
+  if(document.activeElement!==$("nameA"))$("nameA").value=state.nameA;
+  if(document.activeElement!==$("nameB"))$("nameB").value=state.nameB;
+ }
+}
+ref.on("value",snap=>{if(snap.exists()){render(snap.val());$("connection").textContent="Terhubung — skor tersinkronisasi";}else if(!isDisplay){$("connection").textContent="Database siap; membuat pertandingan baru…";}});
+function showErr(el,msg){$(el).textContent=msg;}
+if(isDisplay){render(initial);}
+$("loginBtn").onclick=async()=>{
+ showErr("loginError","");
+ try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}
+ catch(e){showErr("loginError","Login gagal: "+e.message);}
+};
+auth.onAuthStateChanged(async user=>{
+ if(isDisplay)return;
+ $("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);
+ if(user){
+  try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}
+  catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}
+ }
+});
+$("logoutBtn").onclick=()=>auth.signOut();
+async function change(mutator){
+ if(!auth.currentUser){showErr("appError","Silakan login terlebih dahulu.");return;}
+ try{
+  const snap=await ref.once("value");const current={...initial,...(snap.val()||{})};
+  previous={...current};const next=mutator({...current});
+  await ref.set(next);
+ }catch(e){showErr("appError","Gagal menyimpan: "+e.message);}
+}
+function point(side,delta){
+ change(s=>{
+  const key=side==="A"?"scoreA":"scoreB";s[key]=Math.max(0,Number(s[key]||0)+delta);
+  if((s.scoreA>=11||s.scoreB>=11)&&Math.abs(s.scoreA-s.scoreB)>=2){
+   if(s.scoreA>s.scoreB)s.setsA++;else s.setsB++;
+   s.status=s.setsA===3||s.setsB===3?"MATCH FINISHED":"SET FINISHED";
+   s.scoreA=0;s.scoreB=0;
+  }else{s.status="MATCH IN PROGRESS";}
+  return s;
+ });
+}
+$("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);
+$("minusA").onclick=()=>point("A",-1);$("minusB").onclick=()=>point("B",-1);
+$("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B"}));
+$("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
+$("newSet").onclick=()=>{if(confirm("Reset poin set saat ini?"))change(s=>({...s,scoreA:0,scoreB:0,status:"MATCH IN PROGRESS"}));};
+$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB}));};
+$("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA}));
+</script>
+</body>
+</html>
