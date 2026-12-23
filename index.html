@@ -43,16 +43,15 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
 <body>
 <section id="display" class="hidden">
  <div class="score-wrap">
-  <div class="league-tag" id="dStatus">MATCH IN PROGRESS</div>
+  <div class="league-tag" id="dTitle">ELP Sport</div>
   <div class="scoreboard">
-   <div class="col-head"><span></span><span>PLAYER</span><span>SERVE</span><span>POINTS</span><span>SETS</span></div>
    <div class="player-row">
     <div class="flag" id="dFlagA">🇮🇩</div><div class="player-name" id="dNameA">PLAYER A</div>
-    <div class="serve" id="dServeA">◀</div><div class="score-cell points" id="dScoreA">0</div><div class="score-cell sets" id="dSetsA">0</div>
+    <div class="serve" id="dServeA">◀</div><div class="score-cell sets" id="dSetsA">0</div><div class="score-cell points" id="dScoreA">0</div>
    </div>
    <div class="player-row">
     <div class="flag" id="dFlagB">🇯🇵</div><div class="player-name" id="dNameB">PLAYER B</div>
-    <div class="serve off" id="dServeB">◀</div><div class="score-cell points" id="dScoreB">0</div><div class="score-cell sets" id="dSetsB">0</div>
+    <div class="serve off" id="dServeB">◀</div><div class="score-cell sets" id="dSetsB">0</div><div class="score-cell points" id="dScoreB">0</div>
    </div>
   </div>
  </div>
@@ -72,7 +71,8 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
    <label>Bendera pemain A</label><select id="flagA"><option value="🇮🇩">🇮🇩 Indonesia</option><option value="🇯🇵">🇯🇵 Jepang</option><option value="🇨🇳">🇨🇳 China</option><option value="🇰🇷">🇰🇷 Korea Selatan</option><option value="🇸🇬">🇸🇬 Singapura</option><option value="🇲🇾">🇲🇾 Malaysia</option><option value="🇹🇭">🇹🇭 Thailand</option><option value="🇮🇳">🇮🇳 India</option><option value="🇩🇪">🇩🇪 Jerman</option><option value="🇫🇷">🇫🇷 Prancis</option><option value="🏳️">🏳️ Lainnya</option></select>
    <label>Nama pemain B</label><input id="nameB" maxlength="24" value="PLAYER B">
    <label>Bendera pemain B</label><select id="flagB"><option value="🇯🇵">🇯🇵 Jepang</option><option value="🇮🇩">🇮🇩 Indonesia</option><option value="🇨🇳">🇨🇳 China</option><option value="🇰🇷">🇰🇷 Korea Selatan</option><option value="🇸🇬">🇸🇬 Singapura</option><option value="🇲🇾">🇲🇾 Malaysia</option><option value="🇹🇭">🇹🇭 Thailand</option><option value="🇮🇳">🇮🇳 India</option><option value="🇩🇪">🇩🇪 Jerman</option><option value="🇫🇷">🇫🇷 Prancis</option><option value="🏳️">🏳️ Lainnya</option></select>
-   <button id="saveNames" class="secondary" style="width:100%;margin-top:12px">Simpan nama dan bendera</button>
+   <label>Judul papan skor (bisa diubah)</label><input id="boardTitle" maxlength="32" value="ELP Sport" placeholder="Contoh: ELP Sport">
+   <button id="saveNames" class="secondary" style="width:100%;margin-top:12px">Simpan nama, bendera, dan judul</button>
   </div>
   <div class="card"><div class="players">
    <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="bigscore" id="cScoreA">0</div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
@@ -100,7 +100,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
-const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",status:"MATCH IN PROGRESS"};
+const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",status:"MATCH IN PROGRESS",title:"ELP Sport"};
 let state={...initial}, previous=null;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
@@ -108,10 +108,11 @@ document.documentElement.classList.toggle("display-mode",isDisplay);document.bod
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
 function render(s){
  state={...initial,...(s||{})};
- ["nameA","nameB","scoreA","scoreB","setsA","setsB","status","flagA","flagB"].forEach(k=>{
-  const map={nameA:"dNameA",nameB:"dNameB",scoreA:"dScoreA",scoreB:"dScoreB",setsA:"dSetsA",setsB:"dSetsB",status:"dStatus",flagA:"dFlagA",flagB:"dFlagB"};
+ ["nameA","nameB","scoreA","scoreB","setsA","setsB","flagA","flagB"].forEach(k=>{
+  const map={nameA:"dNameA",nameB:"dNameB",scoreA:"dScoreA",scoreB:"dScoreB",setsA:"dSetsA",setsB:"dSetsB",flagA:"dFlagA",flagB:"dFlagB"};
   $(map[k]).textContent=state[k];
  });
+ $("dTitle").textContent=state.title||"ELP Sport";
  $("dServeA").classList.toggle("off",state.serve!=="A");$("dServeB").classList.toggle("off",state.serve!=="B");
  if(!isDisplay){
   $("cNameA").textContent=state.nameA;$("cNameB").textContent=state.nameB;
@@ -120,6 +121,7 @@ function render(s){
   if(document.activeElement!==$("nameA"))$("nameA").value=state.nameA;
   if(document.activeElement!==$("nameB"))$("nameB").value=state.nameB;
   $("flagA").value=state.flagA;$("flagB").value=state.flagB;
+  if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
  }
 }
 ref.on("value",snap=>{if(snap.exists()){render(snap.val());if(!isDisplay)$("connection").textContent="Terhubung — skor tersinkronisasi";}else if(!isDisplay){$("connection").textContent="Database siap; membuat pertandingan baru…";}});
@@ -131,7 +133,7 @@ $("logoutBtn").onclick=()=>auth.signOut();
 async function change(mutator){if(!auth.currentUser){showErr("appError","Silakan login terlebih dahulu.");return;}try{const snap=await ref.once("value");const current={...initial,...(snap.val()||{})};previous={...current};const next=mutator({...current});await ref.set(next);}catch(e){showErr("appError","Gagal menyimpan: "+e.message);}}
 function point(side,delta){change(s=>{const key=side==="A"?"scoreA":"scoreB";s[key]=Math.max(0,Number(s[key]||0)+delta);if((s.scoreA>=11||s.scoreB>=11)&&Math.abs(s.scoreA-s.scoreB)>=2){if(s.scoreA>s.scoreB)s.setsA++;else s.setsB++;s.status=s.setsA===3||s.setsB===3?"MATCH FINISHED":"SET FINISHED";s.scoreA=0;s.scoreB=0;}else{s.status="MATCH IN PROGRESS";}return s;});}
 $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA").onclick=()=>point("A",-1);$("minusB").onclick=()=>point("B",-1);
-$("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",flagA:$("flagA").value,flagB:$("flagB").value}));
+$("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",flagA:$("flagA").value,flagB:$("flagB").value,title:$("boardTitle").value.trim()||"ELP Sport"}));
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 $("newSet").onclick=()=>{if(confirm("Reset poin set saat ini?"))change(s=>({...s,scoreA:0,scoreB:0,status:"MATCH IN PROGRESS"}));};
 $("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB}));};
