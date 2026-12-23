@@ -7,20 +7,20 @@
 <style>
 :root{--ink:#101820;--muted:#56616b;--line:#aab2b8;--blue:#1674c8;--red:#d93445;--gold:#ffca45}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
-body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode,#display{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode{min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important}body.display-mode{overflow:hidden!important}#display{position:relative;display:flex;min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden;background:transparent!important}#display .score-wrap{margin:0!important;padding:0!important;width:100%!important;filter:drop-shadow(0 5px 7px #0007)}
+body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode,#display{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode{min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important}body.display-mode{overflow:hidden!important}#display{position:relative;display:flex;min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden;background:transparent!important}#display .score-wrap{margin:0 auto!important;padding:0!important;width:fit-content!important;max-width:100%!important;filter:drop-shadow(0 5px 7px #0007)}
 button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 15px;font-weight:700;cursor:pointer}
 .hidden{display:none!important}
 #display{min-height:0;height:auto;width:100%;display:flex;align-items:center;justify-content:center;padding:0;background:transparent!important}
-.score-wrap{width:min(1120px,100%);filter:drop-shadow(0 5px 7px #0007)}
+.score-wrap{width:fit-content;max-width:100%;filter:drop-shadow(0 5px 7px #0007)}
 .league-tag{display:inline-flex;align-items:center;height:32px;padding:0 20px;background:#e8edf0;color:#111820;font-size:clamp(12px,2vw,19px);font-weight:900;letter-spacing:.7px;border:1px solid #aab2b8;border-bottom:0}
-.scoreboard{overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
-.player-row{height:clamp(58px,8.5vw,88px);display:grid;grid-template-columns:minmax(0,1fr) clamp(44px,7vw,72px) clamp(58px,9vw,92px) clamp(58px,9vw,92px);align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
+.scoreboard{width:fit-content;max-width:100%;overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
+.player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 34px 54px 54px;align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
 .player-row:last-child{border-bottom:0}
 .flag{display:flex;align-items:center;justify-content:center;font-size:clamp(27px,4vw,42px);background:#f6f7f8;border-right:1px solid #b7bec3}
-.player-name{display:flex;align-items:center;min-width:0;padding:0 clamp(9px,2vw,22px);font-size:clamp(18px,3.3vw,35px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-name{display:flex;align-items:center;min-width:0;padding:0 10px;font-size:var(--name-font,22px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .serve{display:flex;align-items:center;justify-content:center;color:#111;font-size:clamp(25px,4vw,42px);font-weight:900}
 .serve.off{visibility:hidden}
-.score-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:clamp(28px,5vw,52px);font-weight:900;font-variant-numeric:tabular-nums}
+.score-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums}
 .score-cell.points{color:#111}.score-cell.sets{background:var(--sets-bg,linear-gradient(180deg,#ffe58a,#ffc72f));color:var(--sets-text,#151515)}
 .player-row{background:var(--row-bg,linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%))}
 .player-name{color:var(--name-text,#111)}
@@ -43,7 +43,7 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
 .add{width:100%;background:#147fe8;color:white;font-size:22px;padding:14px}.sub{width:100%;margin-top:8px;background:#263b53;color:white}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{width:100%}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 #appError{color:#ff9ba4;font-size:13px;white-space:pre-wrap}
-@media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,1fr) 34px 54px 54px}.col-head{grid-template-columns:minmax(0,1fr) 34px 54px 54px}.player-name{padding:0 8px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
+@media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 30px 48px 48px}.player-name{padding:0 7px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
 </style>
 </head>
 <body>
@@ -93,6 +93,11 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
     <div><label>Teks judul ELP Sport</label><input type="color" id="colorTitleText" value="#111820"></div>
    </div>
    <button id="saveColors" class="primary" style="width:100%;margin-top:12px">Simpan warna papan skor</button>
+   <h3 style="margin:20px 0 8px">Pengaturan jarak dan ukuran tulisan</h3>
+   <label>Lebar kolom nama pemain — mengatur jarak ke angka skor</label><input type="range" id="nameWidth" min="180" max="420" step="10" value="280">
+   <label>Ukuran huruf nama pemain</label><input type="range" id="nameFont" min="14" max="40" step="1" value="22">
+   <label>Ukuran angka poin dan set</label><input type="range" id="scoreFont" min="20" max="60" step="1" value="34">
+   <button id="saveLayout" class="primary" style="width:100%;margin-top:12px">Simpan ukuran dan jarak</button>
   </div>
   <div class="card"><div class="players">
    <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="bigscore" id="cScoreA">0</div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
@@ -121,7 +126,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
-const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport"};
+const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34}};
 let state={...initial}, previous=null;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
@@ -134,8 +139,11 @@ function render(s){
   $(map[k]).textContent=state[k];
  });
  $("dTitle").textContent=state.title||"ELP Sport";
- const t={...defaultTheme,...(state.theme||{})};
+ const layout={nameWidth:280,nameFont:22,scoreFont:34,...(state.layout||{})};
  const root=document.documentElement;
+ root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
+ if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;}
+ const t={...defaultTheme,...(state.theme||{})};
  root.style.setProperty("--row-bg",t.row);root.style.setProperty("--board-bg",t.board||defaultTheme.board);root.style.setProperty("--name-text",t.name);
  root.style.setProperty("--points-bg",t.points);root.style.setProperty("--points-text",t.pointsText);
  root.style.setProperty("--sets-bg",t.sets);root.style.setProperty("--sets-text",t.setsText);
@@ -185,6 +193,7 @@ $("newSet").onclick=()=>{if(confirm("Reset poin set saat ini?"))change(s=>({...s
 $("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
+$("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value)}}));
 $("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,flagA:s.flagB,flagB:s.flagA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA,serve:s.serve==="A"?"B":"A",gameStartServer:s.gameStartServer==="A"?"B":"A"}));
 </script>
 </body>
