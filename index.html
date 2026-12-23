@@ -7,7 +7,7 @@
 <style>
 :root{--ink:#101820;--muted:#56616b;--line:#aab2b8;--blue:#1674c8;--red:#d93445;--gold:#ffca45}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
-body{background:#07111f;color:#fff}
+body{background:#07111f;color:#fff}body.display-mode{background:transparent}
 button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 15px;font-weight:700;cursor:pointer}
 .hidden{display:none!important}
 #display{min-height:100vh;width:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 2.2vw 5vh;background:transparent}
@@ -104,6 +104,7 @@ const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯�
 let state={...initial}, previous=null;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
+document.body.classList.toggle("display-mode",isDisplay);
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
 function render(s){
  state={...initial,...(s||{})};
