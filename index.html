@@ -129,8 +129,8 @@ document.documentElement.classList.toggle("display-mode",isDisplay);document.bod
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
 function render(s){
  state={...initial,...(s||{})};
- ["nameA","nameB","scoreA","scoreB","setsA","setsB","flagA","flagB"].forEach(k=>{
-  const map={nameA:"dNameA",nameB:"dNameB",scoreA:"dScoreA",scoreB:"dScoreB",setsA:"dSetsA",setsB:"dSetsB",flagA:"dFlagA",flagB:"dFlagB"};
+ ["nameA","nameB","scoreA","scoreB","setsA","setsB"].forEach(k=>{
+  const map={nameA:"dNameA",nameB:"dNameB",scoreA:"dScoreA",scoreB:"dScoreB",setsA:"dSetsA",setsB:"dSetsB"};
   $(map[k]).textContent=state[k];
  });
  $("dTitle").textContent=state.title||"ELP Sport";
