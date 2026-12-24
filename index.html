@@ -142,6 +142,12 @@ function render(s){
  const layout={nameWidth:280,nameFont:22,scoreFont:34,...(state.layout||{})};
  const root=document.documentElement;
  root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
+ const availableNameWidth=Math.max(100,Math.min(Number(layout.nameWidth)||280,(root.clientWidth||720)-150));
+ document.querySelectorAll("#display .player-row").forEach(row=>{row.style.gridTemplateColumns=availableNameWidth+"px 34px 54px 54px";});
+ document.querySelectorAll("#display .player-name").forEach(el=>{el.style.fontSize=(Number(layout.nameFont)||22)+"px";});
+ document.querySelectorAll("#display .score-cell").forEach(el=>{el.style.fontSize=(Number(layout.scoreFont)||34)+"px";});
+ const scoreWrap=document.querySelector("#display .score-wrap");const scoreBoard=document.querySelector("#display .scoreboard");
+ if(scoreWrap)scoreWrap.style.width="max-content";if(scoreBoard)scoreBoard.style.width="max-content";
  if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;}
  const t={...defaultTheme,...(state.theme||{})};
  root.style.setProperty("--row-bg",t.row);root.style.setProperty("--board-bg",t.board||defaultTheme.board);root.style.setProperty("--name-text",t.name);
