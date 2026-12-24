@@ -130,6 +130,7 @@ body.display-mode {
    <label>Lebar kolom nama pemain — mengatur jarak ke angka skor</label><input type="range" id="nameWidth" min="180" max="420" step="10" value="280">
    <label>Ukuran huruf nama pemain</label><input type="range" id="nameFont" min="14" max="40" step="1" value="22">
    <label>Ukuran angka poin dan set</label><input type="range" id="scoreFont" min="20" max="60" step="1" value="34">
+   <label>Ukuran tulisan ELP Sport</label><input type="range" id="titleFont" min="10" max="40" step="1" value="19">
    <button id="saveLayout" class="primary" style="width:100%;margin-top:12px">Simpan ukuran dan jarak</button>
   </div>
   <div class="card"><div class="players">
@@ -159,7 +160,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
-const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34}};
+const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
 let state={...initial}, previous=null;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
@@ -172,7 +173,8 @@ function render(s){
   $(map[k]).textContent=state[k];
  });
  $("dTitle").textContent=state.title||"ELP Sport";
- const layout={nameWidth:280,nameFont:22,scoreFont:34,...(state.layout||{})};
+ $("dTitle").style.fontSize=(Number(layout.titleFont)||19)+"px";
+ const layout={nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(state.layout||{})};
  const root=document.documentElement;
  root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
  const availableNameWidth=Math.max(100,Math.min(Number(layout.nameWidth)||280,(root.clientWidth||720)-150));
@@ -181,7 +183,7 @@ function render(s){
  document.querySelectorAll("#display .score-cell").forEach(el=>{el.style.fontSize=(Number(layout.scoreFont)||34)+"px";});
  const scoreWrap=document.querySelector("#display .score-wrap");const scoreBoard=document.querySelector("#display .scoreboard");
  if(scoreWrap)scoreWrap.style.width="max-content";if(scoreBoard)scoreBoard.style.width="max-content";
- if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;}
+ if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;$("titleFont").value=layout.titleFont;}
  const t={...defaultTheme,...(state.theme||{})};
  root.style.setProperty("--row-bg",t.row);root.style.setProperty("--board-bg",t.board||defaultTheme.board);root.style.setProperty("--name-text",t.name);
  root.style.setProperty("--points-bg",t.points);root.style.setProperty("--points-text",t.pointsText);
@@ -229,10 +231,10 @@ $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA"
 $("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",flagA:$("flagA").value,flagB:$("flagB").value,title:$("boardTitle").value.trim()||"ELP Sport"}));
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 $("newSet").onclick=()=>{if(confirm("Reset poin set saat ini?"))change(s=>({...s,scoreA:0,scoreB:0,status:"MATCH IN PROGRESS"}));};
-$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:280,nameFont:22,scoreFont:34,...(s.layout||{})}}));};
+$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
-$("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value)}}));
+$("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value),titleFont:Number($("titleFont").value)}}));
 $("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,flagA:s.flagB,flagB:s.flagA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA,serve:s.serve==="A"?"B":"A",gameStartServer:s.gameStartServer==="A"?"B":"A"}));
 </script>
 </body>
