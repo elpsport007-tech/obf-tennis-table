@@ -173,8 +173,8 @@ function render(s){
   $(map[k]).textContent=state[k];
  });
  $("dTitle").textContent=state.title||"ELP Sport";
- $("dTitle").style.fontSize=(Number(layout.titleFont)||19)+"px";
  const layout={nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(state.layout||{})};
+ $("dTitle").style.fontSize=(Number(layout.titleFont)||19)+"px";
  const root=document.documentElement;
  root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
  const availableNameWidth=Math.max(100,Math.min(Number(layout.nameWidth)||280,(root.clientWidth||720)-150));
