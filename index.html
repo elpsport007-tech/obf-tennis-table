@@ -196,7 +196,7 @@ $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA"
 $("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",flagA:$("flagA").value,flagB:$("flagB").value,title:$("boardTitle").value.trim()||"ELP Sport"}));
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 $("newSet").onclick=()=>{if(confirm("Reset poin set saat ini?"))change(s=>({...s,scoreA:0,scoreB:0,status:"MATCH IN PROGRESS"}));};
-$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB}));};
+$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:280,nameFont:22,scoreFont:34,...(s.layout||{})}}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
 $("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value)}}));
