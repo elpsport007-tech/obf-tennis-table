@@ -44,6 +44,39 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{width:100%}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 #appError{color:#ff9ba4;font-size:13px;white-space:pre-wrap}
 @media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 30px 48px 48px}.player-name{padding:0 7px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
+
+/* DISPLAY TRANSPARENCY FIX: keep the page canvas clear; retain backgrounds only on score elements */
+html.display-mode,
+html.display-mode body,
+body.display-mode,
+body.display-mode #display,
+#display,
+#display .score-wrap {
+  background: transparent !important;
+  background-color: rgba(0,0,0,0) !important;
+  background-image: none !important;
+}
+html.display-mode,
+html.display-mode body,
+body.display-mode {
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.display-mode {
+  overflow: hidden !important;
+}
+#display {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#display .score-wrap {
+  display: inline-block !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+}
+
 </style>
 </head>
 <body>
