@@ -16,7 +16,6 @@ button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 
 .scoreboard{width:fit-content;max-width:100%;overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
 .player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 54px 54px 34px;align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
 .player-row:last-child{border-bottom:0}
-.flag{display:flex;align-items:center;justify-content:center;font-size:clamp(27px,4vw,42px);background:#f6f7f8;border-right:1px solid #b7bec3}
 .player-name{display:flex;align-items:center;min-width:0;padding:0 10px;font-size:var(--name-font,22px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .serve{display:flex;align-items:center;justify-content:center;color:#111;font-size:clamp(25px,4vw,42px);font-weight:900;border-left:1px solid #aab2b8}
 .serve.off{visibility:hidden}
@@ -24,7 +23,6 @@ button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 
 .score-cell.points{color:#111}.score-cell.sets{background:var(--sets-bg,linear-gradient(180deg,#ffe58a,#ffc72f));color:var(--sets-text,#151515)}
 .player-row{background:var(--row-bg,linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%))}
 .player-name{color:var(--name-text,#111)}
-.flag{background:var(--flag-bg,#f6f7f8)}
 .score-cell.points{background:var(--points-bg,linear-gradient(180deg,#fff,#d7dce0));color:var(--points-text,#111)}
 .serve{color:var(--serve-color,#111)}
 .league-tag{background:var(--title-bg,#e8edf0);color:var(--title-text,#111820)}
@@ -162,7 +160,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
-const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
+const initial={nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
 let state={...initial}, previous=null;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
@@ -183,6 +181,7 @@ function render(s){
  document.querySelectorAll("#display .player-row").forEach(row=>{row.style.gridTemplateColumns=availableNameWidth+"px 54px 54px 34px";});
  document.querySelectorAll("#display .player-name").forEach(el=>{el.style.fontSize=(Number(layout.nameFont)||22)+"px";});
  document.querySelectorAll("#display .score-cell").forEach(el=>{el.style.fontSize=(Number(layout.scoreFont)||34)+"px";});
+ document.querySelectorAll("#display .score-cell.sets").forEach(el=>{el.style.fontSize=Math.round((Number(layout.scoreFont)||34)*1.18)+"px";});
  const scoreWrap=document.querySelector("#display .score-wrap");const scoreBoard=document.querySelector("#display .scoreboard");
  if(scoreWrap)scoreWrap.style.width="max-content";if(scoreBoard)scoreBoard.style.width="max-content";
  if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;$("titleFont").value=layout.titleFont;}
@@ -198,7 +197,7 @@ function render(s){
   $("cScoreA").textContent=state.scoreA;$("cScoreB").textContent=state.scoreB;
   $("cSetsA").textContent=state.setsA;$("cSetsB").textContent=state.setsB;
   $("nextSet").disabled=!state.pendingSetWinner||state.status==="MATCH FINISHED";
-  $("nextSet").textContent=state.pendingSetWinner?"Set Berikutnya — konfirmasi hasil":"Set Berikutnya";
+  $("nextSet").textContent=state.pendingSetWinner?"Konfirmasi set berikutnya":"Set Berikutnya";
   if(document.activeElement!==$("nameA"))$("nameA").value=state.nameA;
   if(document.activeElement!==$("nameB"))$("nameB").value=state.nameB;
   if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
