@@ -14,11 +14,11 @@ button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 
 .score-wrap{width:fit-content;max-width:100%;filter:drop-shadow(0 5px 7px #0007)}
 .league-tag{display:inline-flex;align-items:center;height:32px;padding:0 20px;background:#e8edf0;color:#111820;font-size:clamp(12px,2vw,19px);font-weight:900;letter-spacing:.7px;border:1px solid #aab2b8;border-bottom:0}
 .scoreboard{width:fit-content;max-width:100%;overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
-.player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 34px 54px 54px;align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
+.player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 54px 54px 34px;align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
 .player-row:last-child{border-bottom:0}
 .flag{display:flex;align-items:center;justify-content:center;font-size:clamp(27px,4vw,42px);background:#f6f7f8;border-right:1px solid #b7bec3}
 .player-name{display:flex;align-items:center;min-width:0;padding:0 10px;font-size:var(--name-font,22px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.serve{display:flex;align-items:center;justify-content:center;color:#111;font-size:clamp(25px,4vw,42px);font-weight:900}
+.serve{display:flex;align-items:center;justify-content:center;color:#111;font-size:clamp(25px,4vw,42px);font-weight:900;border-left:1px solid #aab2b8}
 .serve.off{visibility:hidden}
 .score-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums}
 .score-cell.points{color:#111}.score-cell.sets{background:var(--sets-bg,linear-gradient(180deg,#ffe58a,#ffc72f));color:var(--sets-text,#151515)}
@@ -39,11 +39,11 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
 .loginrow{display:grid;grid-template-columns:1fr;gap:10px}.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .playerbox{background:#0a1929;border:1px solid #29405a;border-radius:12px;padding:12px;text-align:center}
 .playerbox h2{font-size:16px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bigscore{font-size:42px;font-weight:900;margin:4px 0 12px}
+.bigscore{font-size:42px;font-weight:900;margin:4px 0 12px}\n.set-summary{font-size:18px!important}\n.set-summary b{font-size:30px;color:#fff;display:inline-block;min-width:28px;text-align:center}
 .add{width:100%;background:#147fe8;color:white;font-size:22px;padding:14px}.sub{width:100%;margin-top:8px;background:#263b53;color:white}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{width:100%}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 #appError{color:#ff9ba4;font-size:13px;white-space:pre-wrap}
-@media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 30px 48px 48px}.player-name{padding:0 7px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
+@media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 48px 48px 30px}.player-name{padding:0 7px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
 
 /* DISPLAY TRANSPARENCY FIX: keep the page canvas clear; retain backgrounds only on score elements */
 html.display-mode,
@@ -86,18 +86,18 @@ body.display-mode {
   <div class="scoreboard">
    <div class="player-row">
     <div class="player-name" id="dNameA">PLAYER A</div>
-    <div class="serve" id="dServeA">◀</div><div class="score-cell sets" id="dSetsA">0</div><div class="score-cell points" id="dScoreA">0</div>
+    <div class="score-cell sets" id="dSetsA">0</div><div class="score-cell points" id="dScoreA">0</div><div class="serve" id="dServeA">◀</div>
    </div>
    <div class="player-row">
     <div class="player-name" id="dNameB">PLAYER B</div>
-    <div class="serve off" id="dServeB">◀</div><div class="score-cell sets" id="dSetsB">0</div><div class="score-cell points" id="dScoreB">0</div>
+    <div class="score-cell sets" id="dSetsB">0</div><div class="score-cell points" id="dScoreB">0</div><div class="serve off" id="dServeB">◀</div>
    </div>
   </div>
  </div>
 </section>
 <section id="controller" class="hidden">
  <h1>🏓 TT Live Score — Controller</h1>
- <p class="muted">Gunakan HP ini untuk mengatur nama, bendera, servis, dan skor. Tampilan display akan mengikuti secara langsung.</p>
+ <p class="muted">Gunakan HP ini untuk mengatur nama pemain, skor, servis, dan tampilan papan skor. Tampilan display akan mengikuti secara langsung.</p>
  <div id="login" class="card"><h2>Login pengendali</h2>
   <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Email Firebase">
   <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password Firebase">
@@ -105,13 +105,11 @@ body.display-mode {
  </div>
  <div id="panel" class="hidden">
   <div class="card"><div class="row"><div><b>Status koneksi</b><div class="muted" id="connection">Menghubungkan…</div></div><button id="logoutBtn" class="secondary">Keluar</button></div></div>
-  <div class="card"><h2>Nama dan bendera pemain</h2>
+  <div class="card"><h2>Nama pemain</h2>
    <label>Nama pemain A</label><input id="nameA" maxlength="24" value="PLAYER A">
-   <label>Bendera pemain A</label><select id="flagA"><option value="🇮🇩">🇮🇩 Indonesia</option><option value="🇯🇵">🇯🇵 Jepang</option><option value="🇨🇳">🇨🇳 China</option><option value="🇰🇷">🇰🇷 Korea Selatan</option><option value="🇸🇬">🇸🇬 Singapura</option><option value="🇲🇾">🇲🇾 Malaysia</option><option value="🇹🇭">🇹🇭 Thailand</option><option value="🇮🇳">🇮🇳 India</option><option value="🇩🇪">🇩🇪 Jerman</option><option value="🇫🇷">🇫🇷 Prancis</option><option value="🏳️">🏳️ Lainnya</option></select>
    <label>Nama pemain B</label><input id="nameB" maxlength="24" value="PLAYER B">
-   <label>Bendera pemain B</label><select id="flagB"><option value="🇯🇵">🇯🇵 Jepang</option><option value="🇮🇩">🇮🇩 Indonesia</option><option value="🇨🇳">🇨🇳 China</option><option value="🇰🇷">🇰🇷 Korea Selatan</option><option value="🇸🇬">🇸🇬 Singapura</option><option value="🇲🇾">🇲🇾 Malaysia</option><option value="🇹🇭">🇹🇭 Thailand</option><option value="🇮🇳">🇮🇳 India</option><option value="🇩🇪">🇩🇪 Jerman</option><option value="🇫🇷">🇫🇷 Prancis</option><option value="🏳️">🏳️ Lainnya</option></select>
    <label>Judul papan skor (bisa diubah)</label><input id="boardTitle" maxlength="32" value="ELP Sport" placeholder="Contoh: ELP Sport">
-   <button id="saveNames" class="secondary" style="width:100%;margin-top:12px">Simpan nama, bendera, dan judul</button>
+   <button id="saveNames" class="secondary" style="width:100%;margin-top:12px">Simpan nama dan judul</button>
    <h3 style="margin:20px 0 8px">Pengaturan warna papan skor</h3>
    <div class="players">
     <div><label>Latar area nama pemain</label><input type="color" id="colorRow" value="#e8ebed"></div>
@@ -137,8 +135,8 @@ body.display-mode {
    <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="bigscore" id="cScoreA">0</div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
    <div class="playerbox"><h2 id="cNameB">PLAYER B</h2><div class="bigscore" id="cScoreB">0</div><button class="add" id="addB">+1</button><button class="sub" id="minusB">−1</button></div>
   </div>
-  <div class="row" style="margin-top:14px"><div class="muted">Set A: <b id="cSetsA">0</b></div><div class="muted">Set B: <b id="cSetsB">0</b></div><div class="muted">Target: 11 poin</div></div>
-  <div class="actions"><button id="undo" class="secondary">↶ Undo</button><button id="newSet" class="secondary">Reset poin set</button></div>
+  <div class="row set-summary" style="margin-top:14px"><div class="muted">SET A: <b id="cSetsA">0</b></div><div class="muted">SET B: <b id="cSetsB">0</b></div><div class="muted">Target: 11 poin</div></div>
+  <div class="actions"><button id="undo" class="secondary">↶ Undo</button><button id="nextSet" class="primary" disabled>Set Berikutnya</button></div>
   <div class="actions"><button id="serve" class="secondary">Pindah servis</button><button id="swap" class="secondary">Tukar sisi</button></div>
   <div class="actions"><button id="resetMatch" class="danger">Reset pertandingan</button></div>
   <p class="muted">Set dimenangkan pada 11 poin dengan selisih minimal 2. Pertandingan best of 5 (3 set kemenangan).</p></div>
@@ -160,7 +158,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
-const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
+const initial={nameA:"PLAYER A",nameB:"PLAYER B",flagA:"🇮🇩",flagB:"🇯🇵",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
 let state={...initial}, previous=null;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
@@ -178,7 +176,7 @@ function render(s){
  const root=document.documentElement;
  root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
  const availableNameWidth=Math.max(100,Math.min(Number(layout.nameWidth)||280,(root.clientWidth||720)-150));
- document.querySelectorAll("#display .player-row").forEach(row=>{row.style.gridTemplateColumns=availableNameWidth+"px 34px 54px 54px";});
+ document.querySelectorAll("#display .player-row").forEach(row=>{row.style.gridTemplateColumns=availableNameWidth+"px 54px 54px 34px";});
  document.querySelectorAll("#display .player-name").forEach(el=>{el.style.fontSize=(Number(layout.nameFont)||22)+"px";});
  document.querySelectorAll("#display .score-cell").forEach(el=>{el.style.fontSize=(Number(layout.scoreFont)||34)+"px";});
  const scoreWrap=document.querySelector("#display .score-wrap");const scoreBoard=document.querySelector("#display .scoreboard");
@@ -195,9 +193,10 @@ function render(s){
   $("cNameA").textContent=state.nameA;$("cNameB").textContent=state.nameB;
   $("cScoreA").textContent=state.scoreA;$("cScoreB").textContent=state.scoreB;
   $("cSetsA").textContent=state.setsA;$("cSetsB").textContent=state.setsB;
+  $("nextSet").disabled=!state.pendingSetWinner||state.status==="MATCH FINISHED";
+  $("nextSet").textContent=state.pendingSetWinner?"Set Berikutnya — konfirmasi hasil":"Set Berikutnya";
   if(document.activeElement!==$("nameA"))$("nameA").value=state.nameA;
   if(document.activeElement!==$("nameB"))$("nameB").value=state.nameB;
-  $("flagA").value=state.flagA;$("flagB").value=state.flagB;
   if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
  }
 }
@@ -213,29 +212,37 @@ function serviceFor(s){
  const a=Math.max(0,Number(s.scoreA)||0), b=Math.max(0,Number(s.scoreB)||0);
  const total=a+b;
  // Sampai 10-10, servis berganti setiap 2 poin; setelah 10-10, setiap 1 poin.
- const changes=(a>=10&&b>=10)?Math.max(0,total-20):Math.floor(total/2);
+ const changes=(a>=10&&b>=10)?11+(total-20):Math.floor(total/2);
  return changes%2===0?start:(start==="A"?"B":"A");
 }
 function point(side,delta){change(s=>{
+ if(s.pendingSetWinner||s.status==="MATCH FINISHED")return s;
  const key=side==="A"?"scoreA":"scoreB";s[key]=Math.max(0,Number(s[key]||0)+delta);
  if((s.scoreA>=11||s.scoreB>=11)&&Math.abs(s.scoreA-s.scoreB)>=2){
-  if(s.scoreA>s.scoreB)s.setsA++;else s.setsB++;
-  const finished=s.setsA===3||s.setsB===3;
-  s.status=finished?"MATCH FINISHED":"SET FINISHED";
-  const nextStarter=s.gameStartServer==="A"?"B":"A";
-  s.scoreA=0;s.scoreB=0;s.gameStartServer=nextStarter;s.serve=nextStarter;
+  s.pendingSetWinner=s.scoreA>s.scoreB?"A":"B";
+  s.status="SET FINISHED — tekan Set Berikutnya";
  }else{s.status="MATCH IN PROGRESS";s.serve=serviceFor(s);}
  return s;
 });}
+$("nextSet").onclick=()=>change(s=>{
+ if(!s.pendingSetWinner)return s;
+ if(s.pendingSetWinner==="A")s.setsA=(Number(s.setsA)||0)+1;else s.setsB=(Number(s.setsB)||0)+1;
+ const finished=s.setsA>=3||s.setsB>=3;
+ s.pendingSetWinner=null;
+ if(finished){s.status="MATCH FINISHED";return s;}
+ const nextStarter=s.gameStartServer==="A"?"B":"A";
+ s.scoreA=0;s.scoreB=0;s.gameStartServer=nextStarter;s.serve=nextStarter;s.status="MATCH IN PROGRESS";
+ return s;
+});}
 $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA").onclick=()=>point("A",-1);$("minusB").onclick=()=>point("B",-1);
-$("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",flagA:$("flagA").value,flagB:$("flagB").value,title:$("boardTitle").value.trim()||"ELP Sport"}));
+$("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",title:$("boardTitle").value.trim()||"ELP Sport"}));
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 $("newSet").onclick=()=>{if(confirm("Reset poin set saat ini?"))change(s=>({...s,scoreA:0,scoreB:0,status:"MATCH IN PROGRESS"}));};
-$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,flagA:s.flagA,flagB:s.flagB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
+$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
 $("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value),titleFont:Number($("titleFont").value)}}));
-$("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,flagA:s.flagB,flagB:s.flagA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA,serve:s.serve==="A"?"B":"A",gameStartServer:s.gameStartServer==="A"?"B":"A"}));
+$("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA,serve:s.serve==="A"?"B":"A",gameStartServer:s.gameStartServer==="A"?"B":"A"}));
 </script>
 </body>
 </html>
