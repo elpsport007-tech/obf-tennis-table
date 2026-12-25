@@ -17,7 +17,7 @@ button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 
 .player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 150px))) 54px 54px 34px;align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
 .player-row:last-child{border-bottom:0}
 .player-name{display:flex;align-items:center;min-width:0;padding:0 10px;font-size:var(--name-font,22px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.serve{display:flex;align-items:center;justify-content:center;color:#111;font-size:clamp(25px,4vw,42px);font-weight:900;border-left:1px solid #aab2b8}
+.serve{display:flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:50%;background:#ffca45;color:transparent;font-size:0;font-weight:900;border:0;box-sizing:border-box;align-self:center;margin:auto}
 .serve.off{visibility:hidden}
 .score-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums}
 .score-cell.points{color:#111}.score-cell.sets{background:var(--sets-bg,linear-gradient(180deg,#ffe58a,#ffc72f));color:var(--sets-text,#151515)}
@@ -37,10 +37,10 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
 .loginrow{display:grid;grid-template-columns:1fr;gap:10px}.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .playerbox{background:#0a1929;border:1px solid #29405a;border-radius:12px;padding:12px;text-align:center}
 .playerbox h2{font-size:16px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bigscore{font-size:42px;font-weight:900;margin:4px 0 12px}
+.bigscore{font-size:52px;font-weight:900;margin:4px 0 12px}
 .scoreline{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px}
-.control-serve{font-size:25px;font-weight:900;color:#ffca45;line-height:1;min-width:24px}
-.control-serve.off{visibility:hidden}\n.set-summary{font-size:18px!important}\n.set-summary b{font-size:30px;color:#fff;display:inline-block;min-width:28px;text-align:center}
+.control-serve{display:inline-block;width:20px;height:20px;min-width:20px;border-radius:50%;background:#ffca45;font-size:0;line-height:0;flex:0 0 20px}
+.control-serve.off{visibility:hidden}\n.set-summary{font-size:21px!important}\n.set-summary b{font-size:36px;color:#fff;display:inline-block;min-width:34px;text-align:center}
 .add{width:100%;background:#147fe8;color:white;font-size:22px;padding:14px}.sub{width:100%;margin-top:8px;background:#263b53;color:white}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{width:100%}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 #appError{color:#ff9ba4;font-size:13px;white-space:pre-wrap}
@@ -87,11 +87,11 @@ body.display-mode {
   <div class="scoreboard">
    <div class="player-row">
     <div class="player-name" id="dNameA">PLAYER A</div>
-    <div class="serve" id="dServeA">◀</div><div class="score-cell sets" id="dSetsA">0</div><div class="score-cell points" id="dScoreA">0</div>
+    <div class="serve" id="dServeA"></div><div class="score-cell sets" id="dSetsA">0</div><div class="score-cell points" id="dScoreA">0</div>
    </div>
    <div class="player-row">
     <div class="player-name" id="dNameB">PLAYER B</div>
-    <div class="serve off" id="dServeB">◀</div><div class="score-cell sets" id="dSetsB">0</div><div class="score-cell points" id="dScoreB">0</div>
+    <div class="serve off" id="dServeB"></div><div class="score-cell sets" id="dSetsB">0</div><div class="score-cell points" id="dScoreB">0</div>
    </div>
   </div>
  </div>
@@ -133,8 +133,8 @@ body.display-mode {
    <button id="saveLayout" class="primary" style="width:100%;margin-top:12px">Simpan ukuran dan jarak</button>
   </div>
   <div class="card"><div class="players">
-   <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="scoreline"><div class="bigscore" id="cScoreA">0</div><span class="control-serve" id="cServeA">◀</span></div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
-   <div class="playerbox"><h2 id="cNameB">PLAYER B</h2><div class="scoreline"><div class="bigscore" id="cScoreB">0</div><span class="control-serve off" id="cServeB">◀</span></div><button class="add" id="addB">+1</button><button class="sub" id="minusB">−1</button></div>
+   <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="scoreline"><div class="bigscore" id="cScoreA">0</div><span class="control-serve" id="cServeA"></span></div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
+   <div class="playerbox"><h2 id="cNameB">PLAYER B</h2><div class="scoreline"><div class="bigscore" id="cScoreB">0</div><span class="control-serve off" id="cServeB"></span></div><button class="add" id="addB">+1</button><button class="sub" id="minusB">−1</button></div>
   </div>
   <div class="row set-summary" style="margin-top:14px"><div class="muted">SET A: <b id="cSetsA">0</b></div><div class="muted">SET B: <b id="cSetsB">0</b></div><div class="muted">Target: 11 poin</div></div>
   <div class="actions"><button id="undo" class="secondary">↶ Undo</button><button id="nextSet" class="primary" disabled>Set Berikutnya</button></div>
@@ -184,7 +184,7 @@ function render(s){
  document.querySelectorAll("#display .player-row").forEach(row=>{row.style.gridTemplateColumns=availableNameWidth+"px 54px 54px 34px";});
  document.querySelectorAll("#display .player-name").forEach(el=>{el.style.fontSize=(Number(layout.nameFont)||22)+"px";});
  document.querySelectorAll("#display .score-cell").forEach(el=>{el.style.fontSize=(Number(layout.scoreFont)||34)+"px";});
- document.querySelectorAll("#display .score-cell.sets").forEach(el=>{el.style.fontSize=Math.round((Number(layout.scoreFont)||34)*1.18)+"px";});
+ 
  const scoreWrap=document.querySelector("#display .score-wrap");const scoreBoard=document.querySelector("#display .scoreboard");
  if(scoreWrap)scoreWrap.style.width="max-content";if(scoreBoard)scoreBoard.style.width="max-content";
  if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;$("titleFont").value=layout.titleFont;}
