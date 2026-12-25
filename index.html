@@ -142,6 +142,10 @@ body.display-mode {
   <p class="muted">Set dimenangkan pada 11 poin dengan selisih minimal 2. Pertandingan best of 5 (3 set kemenangan).</p></div>
  </div><p id="appError"></p>
 </section>
+<script>
+/* Tampilkan halaman sesuai mode lebih dahulu, sebelum Firebase dimuat. */
+(()=>{const display=new URLSearchParams(location.search).get("mode")==="display";document.documentElement.classList.toggle("display-mode",display);document.body.classList.toggle("display-mode",display);const d=document.getElementById("display"),c=document.getElementById("controller");if(d)d.classList.toggle("hidden",!display);if(c)c.classList.toggle("hidden",display);})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
