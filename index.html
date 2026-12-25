@@ -233,7 +233,7 @@ $("nextSet").onclick=()=>change(s=>{
  const nextStarter=s.gameStartServer==="A"?"B":"A";
  s.scoreA=0;s.scoreB=0;s.gameStartServer=nextStarter;s.serve=nextStarter;s.status="MATCH IN PROGRESS";
  return s;
-});}
+});
 $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA").onclick=()=>point("A",-1);$("minusB").onclick=()=>point("B",-1);
 $("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",title:$("boardTitle").value.trim()||"ELP Sport"}));
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
