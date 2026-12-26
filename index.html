@@ -246,9 +246,11 @@ $("nextSet").onclick=()=>change(s=>{
  if(s.pendingSetWinner==="A")s.setsA=(Number(s.setsA)||0)+1;else s.setsB=(Number(s.setsB)||0)+1;
  const finished=s.setsA>=3||s.setsB>=3;
  s.pendingSetWinner=null;
+ // Setelah set penentu kemenangan dikonfirmasi, poin dikembalikan ke 0-0.
+ s.scoreA=0;s.scoreB=0;
  if(finished){s.status="MATCH FINISHED";return s;}
  const nextStarter=s.gameStartServer==="A"?"B":"A";
- s.scoreA=0;s.scoreB=0;s.gameStartServer=nextStarter;s.serve=nextStarter;s.status="MATCH IN PROGRESS";
+ s.gameStartServer=nextStarter;s.serve=nextStarter;s.status="MATCH IN PROGRESS";
  return s;
 });
 $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA").onclick=()=>point("A",-1);$("minusB").onclick=()=>point("B",-1);
