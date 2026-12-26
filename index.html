@@ -20,6 +20,8 @@ button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 
 .serve{display:flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:50%;background:var(--serve-color,#ffca45);color:transparent;font-size:0;font-weight:900;border:0;box-sizing:border-box;align-self:center;margin:auto}
 .serve.off{visibility:hidden}
 .score-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums}
+@keyframes score-rise-up{0%{transform:translateY(100%) rotateX(28deg);opacity:.25}65%{transform:translateY(-5%) rotateX(-3deg);opacity:1}100%{transform:translateY(0) rotateX(0);opacity:1}}
+.score-cell.points.score-rise{animation:score-rise-up .42s cubic-bezier(.2,.75,.25,1);transform-origin:bottom center;backface-visibility:hidden}
 .score-cell.points{color:#111}.score-cell.sets{background:var(--sets-bg,linear-gradient(180deg,#ffe58a,#ffc72f));color:var(--sets-text,#151515)}
 .player-row{background:var(--row-bg,linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%))}
 .player-name{color:var(--name-text,#111)}
@@ -178,7 +180,10 @@ function render(s){
  state={...initial,...(s||{})};
  ["nameA","nameB","scoreA","scoreB","setsA","setsB"].forEach(k=>{
   const map={nameA:"dNameA",nameB:"dNameB",scoreA:"dScoreA",scoreB:"dScoreB",setsA:"dSetsA",setsB:"dSetsB"};
-  $(map[k]).textContent=state[k];
+  const scoreEl=$(map[k]);const nextValue=String(state[k]??0);const previousValue=Number(scoreEl.textContent);const nextNumber=Number(nextValue);
+  if(isDisplay&&(k==="scoreA"||k==="scoreB")&&Number.isFinite(previousValue)&&Number.isFinite(nextNumber)&&nextNumber>previousValue){
+   scoreEl.classList.remove("score-rise");void scoreEl.offsetWidth;scoreEl.textContent=nextValue;scoreEl.classList.add("score-rise");
+  }else{scoreEl.textContent=nextValue;if(k==="scoreA"||k==="scoreB")scoreEl.classList.remove("score-rise");}
  });
  $("dTitle").textContent=state.title||"ELP Sport";
  const layout={nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(state.layout||{})};
