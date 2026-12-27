@@ -203,7 +203,10 @@ function render(s){
  document.querySelectorAll("#display .score-cell").forEach(el=>{el.style.fontSize=(Number(layout.scoreFont)||34)+"px";});
  
  const scoreWrap=document.querySelector("#display .score-wrap");const scoreBoard=document.querySelector("#display .scoreboard");
- if(scoreWrap){const shown=state.overlayVisible!==false;scoreWrap.classList.toggle("overlay-hidden",!shown);$("display").classList.toggle("overlay-hidden",!shown);if(!isDisplay){$("toggleOverlay").textContent=shown?"Sembunyikan Overlay":"Tampilkan Overlay";$("toggleOverlay").classList.toggle("primary",shown);}}
+ if(scoreWrap){const shown=state.overlayVisible!==false;const displayRoot=$("display");const wasShown=displayRoot.dataset.overlayShown!=="false";
+  if(shown){displayRoot.classList.remove("overlay-hidden");scoreWrap.classList.remove("overlay-exit");if(!wasShown){scoreWrap.classList.remove("overlay-enter");void scoreWrap.offsetWidth;scoreWrap.classList.add("overlay-enter");}displayRoot.dataset.overlayShown="true";}
+  else if(wasShown){scoreWrap.classList.remove("overlay-enter");scoreWrap.classList.add("overlay-exit");displayRoot.dataset.overlayShown="false";scoreWrap.onanimationend=()=>{if(displayRoot.dataset.overlayShown==="false")displayRoot.classList.add("overlay-hidden");};}
+  if(!isDisplay){$("toggleOverlay").textContent=shown?"Sembunyikan Overlay":"Tampilkan Overlay";$("toggleOverlay").classList.toggle("primary",shown);}}
  if(scoreWrap)scoreWrap.style.width="max-content";if(scoreBoard)scoreBoard.style.width="max-content";
  if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;$("titleFont").value=layout.titleFont;}
  const t={...defaultTheme,...(state.theme||{})};
