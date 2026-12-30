@@ -175,7 +175,10 @@ const firebaseConfig = {
   appId: "1:682402698838:web:175db7670f82f09b5e0df7"
 };
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.database(), ref=db.ref("scoreboard");
+const auth=firebase.auth(), db=firebase.database();
+// Setiap meja memakai ruang skor Firebase tersendiri. Tanpa parameter room, tetap memakai scoreboard lama.
+const roomId=(new URLSearchParams(location.search).get("room")||"utama").trim().replace(/[^a-zA-Z0-9_-]/g,"").slice(0,32)||"utama";
+const ref=db.ref(roomId==="utama"?"scoreboard":"scoreboard/"+roomId);
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
 const initial={overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
 let state={...initial}, previous=null;
