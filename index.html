@@ -139,7 +139,7 @@ body.display-mode {
    </div>
    <button id="saveColors" class="primary" style="width:100%;margin-top:12px">Simpan warna papan skor</button>
    <h3 style="margin:20px 0 8px">Pengaturan jarak dan ukuran tulisan</h3>
-   <label>Lebar kolom nama pemain — mengatur jarak ke angka skor</label><input type="range" id="nameWidth" min="180" max="420" step="10" value="280">
+   <label>Lebar kolom nama pemain — mengatur jarak ke angka skor</label><input type="range" id="nameWidth" min="180" max="500" step="10" value="340">
    <label>Ukuran huruf nama pemain</label><input type="range" id="nameFont" min="14" max="40" step="1" value="22">
    <label>Ukuran angka poin dan set</label><input type="range" id="scoreFont" min="20" max="60" step="1" value="34">
    <label>Ukuran tulisan ELP Sport</label><input type="range" id="titleFont" min="10" max="40" step="1" value="19">
@@ -193,7 +193,7 @@ function render(s){
   }else{scoreEl.textContent=nextValue;if(k==="scoreA"||k==="scoreB")scoreEl.classList.remove("score-rise");}
  });
  $("dTitle").textContent=state.title||"ELP Sport";
- const layout={nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(state.layout||{})};
+ const layout={nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(state.layout||{})};if(Number(layout.nameWidth)===280)layout.nameWidth=340;
  $("dTitle").style.fontSize=(Number(layout.titleFont)||19)+"px";
  const root=document.documentElement;
  root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
@@ -275,7 +275,7 @@ $("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA"
 $("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",title:$("boardTitle").value.trim()||"ELP Sport"}));
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 // Tombol reset poin set lama dihapus; gunakan tombol nextSet untuk konfirmasi set berikutnya.
-$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
+$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("toggleOverlay").onclick=()=>change(s=>({...s,overlayVisible:s.overlayVisible===false}));
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
