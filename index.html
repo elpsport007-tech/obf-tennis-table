@@ -186,6 +186,24 @@ const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
 document.documentElement.classList.toggle("display-mode",isDisplay);document.body.classList.toggle("display-mode",isDisplay);
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
+function renderSummary(s){
+ const visible=s.summaryVisible===true;
+ $("matchSummary").classList.toggle("hidden",!visible);
+ if(!visible)return;
+ const rows=$("summaryRows");rows.textContent="";
+ const history=Array.isArray(s.setHistory)?s.setHistory:[];
+ const aName=s.nameA||"PLAYER A",bName=s.nameB||"PLAYER B";
+ $("summaryNameA").textContent=aName;$("summaryNameB").textContent=bName;
+ $("summaryLabelA").textContent=aName;$("summaryLabelB").textContent=bName;
+ $("summaryHeadA").textContent=aName;$("summaryHeadB").textContent=bName;
+ $("summaryTotal").textContent=(Number(s.setsA)||0)+" - "+(Number(s.setsB)||0);
+ history.forEach((item,index)=>{
+  const tr=document.createElement("tr");
+  const vals=["SET "+(index+1),String(item.scoreA??0),String(item.scoreB??0),item.winner==="A"?aName:bName];
+  vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===3)td.className="summary-winner";tr.appendChild(td);});
+  rows.appendChild(tr);
+ });
+}
 function render(s){
  state={...initial,...(s||{})};
  ["nameA","nameB","scoreA","scoreB","setsA","setsB"].forEach(k=>{
@@ -230,7 +248,9 @@ function render(s){
   if(document.activeElement!==$("nameA"))$("nameA").value=state["name"+leftSide];
   if(document.activeElement!==$("nameB"))$("nameB").value=state["name"+rightSide];
   if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
+  $("showSummary").textContent=state.summaryVisible?"Sembunyikan Rangkuman":"Tampilkan Rangkuman Pertandingan";
  }
+ renderSummary(state);
 }
 ref.on("value",snap=>{if(snap.exists()){render(snap.val());if(!isDisplay)$("connection").textContent="Terhubung — skor tersinkronisasi";}else if(!isDisplay){$("connection").textContent="Database siap; membuat pertandingan baru…";}});
 function showErr(el,msg){$(el).textContent=msg;}
@@ -265,9 +285,13 @@ function point(side,delta){change(s=>{
 });}
 $("nextSet").onclick=()=>change(s=>{
  if(!s.pendingSetWinner)return s;
- if(s.pendingSetWinner==="A")s.setsA=(Number(s.setsA)||0)+1;else s.setsB=(Number(s.setsB)||0)+1;
+ const setWinner=s.pendingSetWinner;
+ if(!Array.isArray(s.setHistory))s.setHistory=[];
+ s.setHistory.push({scoreA:Number(s.scoreA)||0,scoreB:Number(s.scoreB)||0,winner:setWinner});
+ if(setWinner==="A")s.setsA=(Number(s.setsA)||0)+1;else s.setsB=(Number(s.setsB)||0)+1;
  const finished=s.setsA>=3||s.setsB>=3;
  s.pendingSetWinner=null;
+ if(finished)s.summaryVisible=true;
  // Setelah set penentu kemenangan dikonfirmasi, poin dikembalikan ke 0-0.
  s.scoreA=0;s.scoreB=0;
  if(finished){s.status="MATCH FINISHED";return s;}
@@ -282,6 +306,7 @@ $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;awa
 $("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("toggleOverlay").onclick=()=>change(s=>({...s,overlayVisible:s.overlayVisible===false}));
+$("showSummary").onclick=()=>change(s=>({...s,summaryVisible:s.summaryVisible!==true}));
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
 $("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value),titleFont:Number($("titleFont").value)}}));
 $("swap").onclick=()=>{controllerSwapped=!controllerSwapped;render(state);};
