@@ -181,7 +181,7 @@ const roomId=(new URLSearchParams(location.search).get("room")||"utama").trim().
 const ref=db.ref(roomId==="utama"?"scoreboard":"scoreboard/"+roomId);
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
 const initial={overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
-let state={...initial}, previous=null;
+let state={...initial}, previous=null, controllerSwapped=false;
 const $=id=>document.getElementById(id);
 const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
 document.documentElement.classList.toggle("display-mode",isDisplay);document.body.classList.toggle("display-mode",isDisplay);
@@ -220,14 +220,15 @@ function render(s){
  if(!isDisplay){const ids={row:"colorRow",board:"colorBoard",name:"colorName",points:"colorPoints",pointsText:"colorPointsText",sets:"colorSets",setsText:"colorSetsText",serve:"colorServe",title:"colorTitle",titleText:"colorTitleText"};for(const [k,id] of Object.entries(ids))$(id).value=t[k];}
  $("dServeA").classList.toggle("off",state.serve!=="A");$("dServeB").classList.toggle("off",state.serve!=="B");
  if(!isDisplay){
-  $("cNameA").textContent=state.nameA;$("cNameB").textContent=state.nameB;
-  $("cScoreA").textContent=state.scoreA;$("cScoreB").textContent=state.scoreB;
-  $("cServeA").classList.toggle("off",state.serve!=="A");$("cServeB").classList.toggle("off",state.serve!=="B");
-  $("cSetsA").textContent=state.setsA;$("cSetsB").textContent=state.setsB;
+  const leftSide=controllerSwapped?"B":"A", rightSide=controllerSwapped?"A":"B";
+  $("cNameA").textContent=state["name"+leftSide];$("cNameB").textContent=state["name"+rightSide];
+  $("cScoreA").textContent=state["score"+leftSide];$("cScoreB").textContent=state["score"+rightSide];
+  $("cServeA").classList.toggle("off",state.serve!==leftSide);$("cServeB").classList.toggle("off",state.serve!==rightSide);
+  $("cSetsA").textContent=state["sets"+leftSide];$("cSetsB").textContent=state["sets"+rightSide];
   $("nextSet").disabled=!state.pendingSetWinner||state.status==="MATCH FINISHED";
   $("nextSet").textContent=state.pendingSetWinner?"Konfirmasi set berikutnya":"Set Berikutnya";
-  if(document.activeElement!==$("nameA"))$("nameA").value=state.nameA;
-  if(document.activeElement!==$("nameB"))$("nameB").value=state.nameB;
+  if(document.activeElement!==$("nameA"))$("nameA").value=state["name"+leftSide];
+  if(document.activeElement!==$("nameB"))$("nameB").value=state["name"+rightSide];
   if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
  }
 }
@@ -274,8 +275,8 @@ $("nextSet").onclick=()=>change(s=>{
  s.gameStartServer=nextStarter;s.serve=nextStarter;s.status="MATCH IN PROGRESS";
  return s;
 });
-$("addA").onclick=()=>point("A",1);$("addB").onclick=()=>point("B",1);$("minusA").onclick=()=>point("A",-1);$("minusB").onclick=()=>point("B",-1);
-$("saveNames").onclick=()=>change(s=>({...s,nameA:$("nameA").value.trim()||"PLAYER A",nameB:$("nameB").value.trim()||"PLAYER B",title:$("boardTitle").value.trim()||"ELP Sport"}));
+$("addA").onclick=()=>point(controllerSwapped?"B":"A",1);$("addB").onclick=()=>point(controllerSwapped?"A":"B",1);$("minusA").onclick=()=>point(controllerSwapped?"B":"A",-1);$("minusB").onclick=()=>point(controllerSwapped?"A":"B",-1);
+$("saveNames").onclick=()=>change(s=>{const left=controllerSwapped?"B":"A",right=controllerSwapped?"A":"B";s["name"+left]=$("nameA").value.trim()||("PLAYER "+left);s["name"+right]=$("nameB").value.trim()||("PLAYER "+right);s.title=$("boardTitle").value.trim()||"ELP Sport";return s;});
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 // Tombol reset poin set lama dihapus; gunakan tombol nextSet untuk konfirmasi set berikutnya.
 $("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
@@ -283,7 +284,7 @@ $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,
 $("toggleOverlay").onclick=()=>change(s=>({...s,overlayVisible:s.overlayVisible===false}));
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
 $("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value),titleFont:Number($("titleFont").value)}}));
-$("swap").onclick=()=>change(s=>({...s,nameA:s.nameB,nameB:s.nameA,scoreA:s.scoreB,scoreB:s.scoreA,setsA:s.setsB,setsB:s.setsA,serve:s.serve==="A"?"B":"A",gameStartServer:s.gameStartServer==="A"?"B":"A"}));
+$("swap").onclick=()=>{controllerSwapped=!controllerSwapped;render(state);};
 </script>
 </body>
 </html>
