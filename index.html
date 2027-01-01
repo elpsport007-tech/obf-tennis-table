@@ -111,6 +111,21 @@ body.display-mode {
 @media(max-width:420px){.summary-panel{padding:12px}.summary-table{border-spacing:6px 7px}.summary-table td:first-child,.summary-table td:last-child{width:42%}.summary-table td.summary-set{width:16%}}
 
 
+
+/* ELP SPORT RUNNING TEXT */
+html.ticker-mode,html.ticker-mode body,body.ticker-mode{background:transparent!important;background-color:transparent!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important;overflow:hidden!important}
+#tickerDisplay{width:100%;margin:0;padding:0;background:transparent!important;overflow:hidden}
+.ticker-shell{display:flex;align-items:stretch;width:100%;min-height:50px;overflow:hidden;border-top:2px solid #e8b83f;border-bottom:2px solid #e8b83f;background:linear-gradient(105deg,rgba(5,20,39,.97),rgba(13,49,78,.94) 55%,rgba(5,20,39,.97));box-shadow:0 4px 14px #0008;color:#fff}
+.ticker-brand{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 16px;background:linear-gradient(135deg,#e9b83f,#ffe18a);color:#102238;font-size:clamp(13px,2vw,18px);font-weight:1000;letter-spacing:1px;white-space:nowrap}
+.ticker-live{display:flex;align-items:center;gap:7px;margin-left:12px;color:#ffcf55;font-size:11px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.ticker-dot{width:8px;height:8px;border-radius:50%;background:#ffcf55;box-shadow:0 0 9px #ffcf55}
+.ticker-window{display:flex;align-items:center;flex:1;min-width:0;overflow:hidden;padding:0 12px}
+.ticker-track{display:flex;align-items:center;width:max-content;min-width:max-content;animation:ticker-scroll 24s linear infinite;will-change:transform}
+.ticker-copy{display:inline-flex;align-items:center;gap:30px;padding-right:30px;white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:.25px;color:#fff;text-shadow:0 1px 2px #0008}
+.ticker-separator{color:#ffcf55;font-size:18px}
+@keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#tickerController{max-width:680px;margin:0 auto;padding:18px;color:#f4f7fb}
+.ticker-preview{margin-top:14px;border-radius:10px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -197,6 +212,9 @@ body.display-mode {
  </div><p id="appError"></p>
 </section>
 
+
+<section id="tickerDisplay" class="hidden" aria-label="ELP Sport running text"><div class="ticker-shell"><div class="ticker-brand">ELP SPORT</div><div class="ticker-live"><span class="ticker-dot"></span>INFO</div><div class="ticker-window"><div class="ticker-track" id="tickerTrack"><span class="ticker-copy" id="tickerCopyA"></span><span class="ticker-copy" id="tickerCopyB" aria-hidden="true"></span></div></div></div></section>
+<section id="tickerController" class="hidden"><h1>📢 ELP Sport — Kontrol Running Text</h1><p class="muted">Pengontrol terpisah dari papan skor. Perubahan akan tersinkron ke halaman display running text.</p><div id="tickerLogin" class="card"><h2>Login pengontrol running text</h2><label>Email</label><input id="tickerEmail" type="email" autocomplete="username" placeholder="Email Firebase"><label>Password</label><input id="tickerPassword" type="password" autocomplete="current-password" placeholder="Password Firebase"><button id="tickerLoginBtn" class="primary" style="width:100%;margin-top:14px">Login</button><p id="tickerLoginError" class="muted"></p></div><div id="tickerPanel" class="card hidden"><div class="row"><div><b>Status koneksi</b><div class="muted" id="tickerConnection">Menghubungkan…</div></div><button id="tickerLogoutBtn" class="secondary">Keluar</button></div><h2 style="margin-top:20px">Isi teks berjalan</h2><label>Teks yang akan ditampilkan</label><textarea id="tickerText" rows="3" maxlength="400" style="width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;background:#081625;color:white;resize:vertical" placeholder="Contoh: Selamat datang di ELP Sport ◆ Saksikan pertandingan tenis meja hari ini ◆ Subscribe YouTube ELP Sport"></textarea><p class="muted">Gunakan tanda ◆ atau • untuk memisahkan informasi. Maksimal 400 karakter.</p><h2>Pengaturan tampilan</h2><div class="players"><div><label>Warna tulisan</label><input type="color" id="tickerTextColor" value="#ffffff"></div><div><label>Warna aksen</label><input type="color" id="tickerAccent" value="#ffcf55"></div><div><label>Warna latar</label><input type="color" id="tickerBackground" value="#0b2945"></div><div><label>Ukuran huruf</label><input type="range" id="tickerFont" min="14" max="42" value="22"></div><div><label>Kecepatan berjalan</label><select id="tickerSpeed"><option value="slow">Lambat</option><option value="normal" selected>Normal</option><option value="fast">Cepat</option></select></div></div><button id="tickerSave" class="primary" style="width:100%;margin-top:16px">Simpan pengaturan teks</button><button id="tickerToggle" class="secondary" style="width:100%;margin-top:9px">Tampilkan running text</button><div class="ticker-preview"><div class="ticker-shell"><div class="ticker-brand">ELP SPORT</div><div class="ticker-live"><span class="ticker-dot"></span>INFO</div><div class="ticker-window"><div class="ticker-track" id="tickerPreviewTrack"><span class="ticker-copy" id="tickerPreviewA"></span><span class="ticker-copy" id="tickerPreviewB" aria-hidden="true"></span></div></div></div></div><p class="muted" style="margin-top:12px">Tambahkan halaman display sebagai sumber Webpage terpisah di OBF Live.</p></div></section>
 <section id="summaryController" class="hidden" style="max-width:680px;margin:0 auto;padding:18px;color:#f4f7fb">
  <h1>🏓 ELP Sport — Kontrol Hasil Pertandingan</h1>
  <p class="muted">Pengontrol ini terpisah dari pengontrol papan skor. Nama pemain dan hasil setiap set mengikuti data pertandingan utama secara otomatis.</p>
@@ -206,7 +224,7 @@ body.display-mode {
 </section>
 <script>
 /* Tampilkan halaman sesuai mode lebih dahulu, sebelum Firebase dimuat. */
-(()=>{const mode=new URLSearchParams(location.search).get("mode")||"controller";const display=mode==="display",summary=mode==="summary",summaryControl=mode==="summary-control";document.documentElement.classList.toggle("display-mode",display||summary);document.body.classList.toggle("display-mode",display||summary);document.body.classList.toggle("summary-mode",summary);document.documentElement.classList.toggle("summary-mode",summary);const d=document.getElementById("display"),c=document.getElementById("controller"),m=document.getElementById("matchSummary"),sc=document.getElementById("summaryController");if(d)d.classList.toggle("hidden",!display);if(c)c.classList.toggle("hidden",!(!display&&!summary&&!summaryControl));if(m)m.classList.toggle("hidden",!summary);if(sc)sc.classList.toggle("hidden",!summaryControl);})();
+(()=>{const mode=new URLSearchParams(location.search).get("mode")||"controller";const display=mode==="display",summary=mode==="summary",summaryControl=mode==="summary-control",ticker=mode==="ticker",tickerControl=mode==="ticker-control";document.documentElement.classList.toggle("display-mode",display||summary||ticker);document.body.classList.toggle("display-mode",display||summary||ticker);document.body.classList.toggle("summary-mode",summary);document.documentElement.classList.toggle("summary-mode",summary);document.documentElement.classList.toggle("ticker-mode",ticker);document.body.classList.toggle("ticker-mode",ticker);const d=document.getElementById("display"),c=document.getElementById("controller"),m=document.getElementById("matchSummary"),sc=document.getElementById("summaryController"),td=document.getElementById("tickerDisplay"),tc=document.getElementById("tickerController");if(d)d.classList.toggle("hidden",!display);if(c)c.classList.toggle("hidden",!(!display&&!summary&&!summaryControl&&!ticker&&!tickerControl));if(m)m.classList.toggle("hidden",!summary);if(sc)sc.classList.toggle("hidden",!summaryControl);if(td)td.classList.toggle("hidden",!ticker);if(tc)tc.classList.toggle("hidden",!tickerControl);})();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -227,12 +245,12 @@ const auth=firebase.auth(), db=firebase.database();
 const roomId=(new URLSearchParams(location.search).get("room")||"utama").trim().replace(/[^a-zA-Z0-9_-]/g,"").slice(0,32)||"utama";
 const ref=db.ref(roomId==="utama"?"scoreboard":"scoreboard/"+roomId);
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
-const initial={overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
+const initial={ticker:{text:"SELAMAT DATANG DI ELP SPORT ◆ LIVE TABLE TENNIS ◆ DUKUNG TERUS CHANNEL ELP SPORT",visible:false,textColor:"#ffffff",accent:"#ffcf55",background:"#0b2945",font:22,speed:"normal"},overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
 let state={...initial}, previous=null, controllerSwapped=false;
 const $=id=>document.getElementById(id);
 const pageMode=new URLSearchParams(location.search).get("mode")||"controller";
-const isDisplay=pageMode==="display",isSummary=pageMode==="summary",isSummaryControl=pageMode==="summary-control",isMainController=pageMode==="controller";
-document.documentElement.classList.toggle("display-mode",isDisplay||isSummary);document.body.classList.toggle("display-mode",isDisplay||isSummary);
+const isDisplay=pageMode==="display",isSummary=pageMode==="summary",isSummaryControl=pageMode==="summary-control",isTicker=pageMode==="ticker",isTickerControl=pageMode==="ticker-control",isMainController=pageMode==="controller";
+document.documentElement.classList.toggle("display-mode",isDisplay||isSummary||isTicker);document.body.classList.toggle("display-mode",isDisplay||isSummary||isTicker);document.documentElement.classList.toggle("ticker-mode",isTicker);document.body.classList.toggle("ticker-mode",isTicker);
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",!isMainController);
 function renderSummary(s){
  const visible=(isSummary&&s.summaryVisible!==false)||(isMainController&&s.summaryVisible===true);
@@ -251,6 +269,8 @@ function renderSummary(s){
   tr.append(left,set,right);rows.appendChild(tr);
  });
 }
+
+function renderTicker(s){const t={text:"SELAMAT DATANG DI ELP SPORT ◆ LIVE TABLE TENNIS",visible:false,textColor:"#ffffff",accent:"#ffcf55",background:"#0b2945",font:22,speed:"normal",...(s.ticker||{})};const duration=({slow:"38s",normal:"24s",fast:"14s"}[t.speed]||"24s");if(isTicker){$("tickerDisplay").classList.toggle("hidden",!t.visible);["tickerCopyA","tickerCopyB"].forEach(id=>{$(id).textContent=t.text;$ (id).style.color=t.textColor;$ (id).style.fontSize=(Number(t.font)||22)+"px";});$("tickerTrack").style.animationDuration=duration;const shell=$("tickerDisplay").querySelector(".ticker-shell");shell.style.background="linear-gradient(105deg,"+t.background+",#0d314e 55%,"+t.background+")";$("tickerDisplay").querySelector(".ticker-brand").style.background="linear-gradient(135deg,"+t.accent+",#ffe18a)";$("tickerDisplay").querySelector(".ticker-live").style.color=t.accent;$("tickerDisplay").querySelectorAll(".ticker-separator").forEach(el=>el.style.color=t.accent);}if(isTickerControl){$("tickerToggle").textContent=t.visible?"Sembunyikan running text":"Tampilkan running text";if(document.activeElement!==$("tickerText"))$("tickerText").value=t.text;["tickerTextColor","tickerAccent","tickerBackground","tickerFont","tickerSpeed"].forEach((id)=>$(id).value=({tickerTextColor:t.textColor,tickerAccent:t.accent,tickerBackground:t.background,tickerFont:t.font,tickerSpeed:t.speed})[id]);["tickerPreviewA","tickerPreviewB"].forEach(id=>{$(id).textContent=t.text;$(id).style.color=t.textColor;$(id).style.fontSize=(Number(t.font)||22)+"px";});$("tickerPreviewTrack").style.animationDuration=duration;const shell=$("tickerPanel").querySelector(".ticker-shell");shell.style.background="linear-gradient(105deg,"+t.background+",#0d314e 55%,"+t.background+")";$("tickerPanel").querySelector(".ticker-brand").style.background="linear-gradient(135deg,"+t.accent+",#ffe18a)";$("tickerPanel").querySelector(".ticker-live").style.color=t.accent;$("tickerPanel").querySelectorAll(".ticker-separator").forEach(el=>el.style.color=t.accent);}}
 function render(s){
  state={...initial,...(s||{})};
  ["nameA","nameB","scoreA","scoreB","setsA","setsB"].forEach(k=>{
@@ -295,18 +315,23 @@ function render(s){
   if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
  
  }
- renderSummary(state);
+ renderSummary(state);renderTicker(state);
  if(isSummaryControl){$("summaryToggle").textContent=state.summaryVisible?"Sembunyikan hasil pertandingan":"Tampilkan hasil pertandingan";$("summaryStateText").textContent=state.summaryVisible?"Rangkuman sedang ditampilkan.":"Rangkuman sedang disembunyikan.";}
  if(typeof renderSetScores==="function")renderSetScores(state);
 }
 ref.on("value",snap=>{if(snap.exists()){render(snap.val());if(isMainController)$("connection").textContent="Terhubung — skor tersinkronisasi";if(isSummaryControl)$("summaryConnection").textContent="Terhubung — data hasil tersinkronisasi";}else if(isMainController){$("connection").textContent="Database siap; membuat pertandingan baru…";}else if(isSummaryControl){$("summaryConnection").textContent="Menunggu data pertandingan utama…";}});
 function showErr(el,msg){$(el).textContent=msg;}
-if(isDisplay||isSummary){render(initial);}
+if(isDisplay||isSummary||isTicker){render(initial);}
 $("loginBtn").onclick=async()=>{showErr("loginError","");try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){showErr("loginError","Login gagal: "+e.message);}};
 $("summaryLoginBtn").onclick=async()=>{showErr("summaryLoginError","");try{await auth.signInWithEmailAndPassword($("summaryEmail").value.trim(),$("summaryPassword").value);}catch(e){showErr("summaryLoginError","Login gagal: "+e.message);}};
 $("summaryLogoutBtn").onclick=()=>auth.signOut();
 $("summaryToggle").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});$("toggleSummary").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});
-auth.onAuthStateChanged(async user=>{if(isDisplay||isSummary)return;if(isSummaryControl){$("summaryLogin").classList.toggle("hidden",!!user);$("summaryPanel").classList.toggle("hidden",!user);if(user)$("summaryConnection").textContent="Terhubung — data hasil tersinkronisasi";return;}$("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);if(user){try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}}});
+
+$("tickerLoginBtn").onclick=async()=>{showErr("tickerLoginError","");try{await auth.signInWithEmailAndPassword($("tickerEmail").value.trim(),$("tickerPassword").value);}catch(e){showErr("tickerLoginError","Login gagal: "+e.message);}};
+$("tickerLogoutBtn").onclick=()=>auth.signOut();
+$("tickerSave").onclick=()=>change(s=>({...s,ticker:{text:$("tickerText").value.trim()||"SELAMAT DATANG DI ELP SPORT",textColor:$("tickerTextColor").value,accent:$("tickerAccent").value,background:$("tickerBackground").value,font:Number($("tickerFont").value),speed:$("tickerSpeed").value,visible:s.ticker?.visible===true}}));
+$("tickerToggle").onclick=()=>change(s=>({...s,ticker:{...(s.ticker||{}),visible:s.ticker?.visible!==true}}));
+auth.onAuthStateChanged(async user=>{if(isDisplay||isSummary||isTicker)return;if(isTickerControl){$("tickerLogin").classList.toggle("hidden",!!user);$("tickerPanel").classList.toggle("hidden",!user);if(user)$("tickerConnection").textContent="Terhubung — teks tersinkronisasi";return;}if(isSummaryControl){$("summaryLogin").classList.toggle("hidden",!!user);$("summaryPanel").classList.toggle("hidden",!user);if(user)$("summaryConnection").textContent="Terhubung — data hasil tersinkronisasi";return;}$("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);if(user){try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}}});
 $("logoutBtn").onclick=()=>auth.signOut();
 async function change(mutator){if(!auth.currentUser){showErr("appError","Silakan login terlebih dahulu.");return;}try{const snap=await ref.once("value");const current={...initial,...(snap.val()||{})};previous={...current};const next=mutator({...current});await ref.set(next);}catch(e){showErr("appError","Gagal menyimpan: "+e.message);}}
 function serviceFor(s){
