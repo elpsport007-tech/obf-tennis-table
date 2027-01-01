@@ -234,7 +234,7 @@ const isDisplay=pageMode==="display",isSummary=pageMode==="summary",isSummaryCon
 document.documentElement.classList.toggle("display-mode",isDisplay||isSummary);document.body.classList.toggle("display-mode",isDisplay||isSummary);
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
 function renderSummary(s){
- const visible=isSummary||(isMainController&&s.summaryVisible===true);
+ const visible=(isSummary&&s.summaryVisible!==false)||(isMainController&&s.summaryVisible===true);
  $("matchSummary").classList.toggle("hidden",!visible);
  if(!visible)return;
  const rows=$("summaryRows");rows.textContent="";
