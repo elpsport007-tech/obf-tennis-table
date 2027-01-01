@@ -111,15 +111,11 @@ body.display-mode {
 @media(max-width:420px){.summary-panel{padding:12px}.summary-table td.summary-blank{width:15%}.summary-table td:first-child,.summary-table td:last-child{width:27%}.summary-table td.summary-set{width:16%}}
 
 
-/* Skor set berjajar langsung di samping poin utama; tanpa judul kolom */
+/* Kolom poin Set 1-5 menyatu dalam satu baris di samping total set */
 .player-row{grid-template-columns:minmax(0,var(--name-width,340px)) 38px 54px repeat(5,54px)!important}
-.player-row .set-history-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums;min-width:0}
-.player-row .set-history-cell.active-set{background:linear-gradient(180deg,#ffe58a,#ffc72f)}
-.player-row .score-cell.points{min-width:54px}
-.controller-set-history{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;margin-top:5px}
-.controller-set-history span{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:3px 5px;border-radius:5px;background:#263b53;color:#fff;font-size:13px;font-weight:800}
-.controller-set-history span.active-set{background:#ffca45;color:#111}
-@media(max-width:520px){.player-row{grid-template-columns:minmax(0,var(--name-width,340px)) 32px 48px repeat(5,48px)!important}.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}.player-row .score-cell.points{min-width:48px}}
+.player-row .score-cell.points,.player-row .set-history-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums;min-width:0}
+.player-row .score-cell.points.active-set,.player-row .set-history-cell.active-set{background:linear-gradient(180deg,#ffe58a,#ffc72f)}
+@media(max-width:520px){.player-row{grid-template-columns:minmax(0,var(--name-width,340px)) 32px 48px repeat(5,48px)!important}.player-row .score-cell.points,.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}}
 
 </style>
 </head>
@@ -257,25 +253,23 @@ function renderSummary(s){
 }
 function renderSetScores(s){
  const history=Array.isArray(s.setHistory)?s.setHistory:[];
- const rows=[["A","dNameA","dServeA","dSetsA","dScoreA"],["B","dNameB","dServeB","dSetsB","dScoreB"]];
- rows.forEach(([side,nameId,serveId,setsId,scoreId])=>{
-  const name=$(nameId),serve=$(serveId),sets=$(setsId),score=$(scoreId),row=name.parentElement;
+ [["A","dScoreA"],["B","dScoreB"]].forEach(([side,scoreId])=>{
+  const score=$(scoreId),row=score.parentElement;
   row.querySelectorAll(".set-history-cell").forEach(el=>el.remove());
-  history.slice(0,4).forEach(item=>{
-   const cell=document.createElement("div");cell.className="set-history-cell";cell.textContent=String(Number(item["score"+side])||0);
-   row.insertBefore(cell,score);
-  });
-  row.appendChild(score);
-  row.style.gridTemplateColumns="minmax(0,var(--name-width,340px)) 38px 54px repeat("+Math.max(1,history.length+1)+",54px)";
- });
- const left=controllerSwapped?"B":"A",right=controllerSwapped?"A":"B";
- [["A",left],["B",right]].forEach(([box,side])=>{
-  const score=$("cScore"+box);if(!score)return;
-  const line=score.parentElement;
-  let strip=line.querySelector(".controller-set-history");
-  if(!strip){strip=document.createElement("div");strip.className="controller-set-history";line.appendChild(strip);}
-  strip.textContent="";
-  history.slice(0,4).forEach(item=>{const chip=document.createElement("span");chip.textContent=String(Number(item["score"+side])||0);strip.appendChild(chip);});
+  const values=[];
+  for(let i=0;i<5;i++){
+   if(i<history.length)values.push(Number(history[i]["score"+side])||0);
+   else if(i===history.length)values.push(Number(s["score"+side])||0);
+   else values.push(null);
+  }
+  score.textContent=values[0]===null?"—":String(values[0]);
+  score.classList.toggle("active-set",history.length===0);
+  for(let i=1;i<5;i++){
+   const cell=document.createElement("div");
+   cell.className="set-history-cell"+(i===history.length?" active-set":"");
+   cell.textContent=values[i]===null?"—":String(values[i]);
+   row.appendChild(cell);
+  }
  });
 }
 function render(s){
