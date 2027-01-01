@@ -255,7 +255,6 @@ function renderSetScores(s){
  const history=Array.isArray(s.setHistory)?s.setHistory:[];
  [["A","dScoreA"],["B","dScoreB"]].forEach(([side,scoreId])=>{
   const score=$(scoreId),row=score.parentElement;
-  row.querySelectorAll(".set-history-cell").forEach(el=>el.remove());
   const values=[];
   for(let i=0;i<5;i++){
    if(i<history.length)values.push(Number(history[i]["score"+side])||0);
@@ -265,10 +264,15 @@ function renderSetScores(s){
   score.textContent=values[0]===null?"—":String(values[0]);
   score.classList.toggle("active-set",history.length===0);
   for(let i=1;i<5;i++){
-   const cell=document.createElement("div");
-   cell.className="set-history-cell"+(i===history.length?" active-set":"");
+   let cell=row.querySelector('.set-history-cell[data-set-index="'+i+'"]');
+   if(!cell){
+    cell=document.createElement("div");
+    cell.className="set-history-cell";
+    cell.dataset.setIndex=String(i);
+    row.appendChild(cell);
+   }
+   cell.classList.toggle("active-set",i===history.length);
    cell.textContent=values[i]===null?"—":String(values[i]);
-   row.appendChild(cell);
   }
  });
 }
@@ -276,10 +280,8 @@ function render(s){
  state={...initial,...(s||{})};
  ["nameA","nameB","scoreA","scoreB","setsA","setsB"].forEach(k=>{
   const map={nameA:"dNameA",nameB:"dNameB",scoreA:"dScoreA",scoreB:"dScoreB",setsA:"dSetsA",setsB:"dSetsB"};
-  const scoreEl=$(map[k]);const nextValue=String(state[k]??0);const previousValue=Number(scoreEl.textContent);const nextNumber=Number(nextValue);
-  if(isDisplay&&(k==="scoreA"||k==="scoreB")&&Number.isFinite(previousValue)&&Number.isFinite(nextNumber)&&nextNumber>previousValue){
-   scoreEl.classList.remove("score-rise");void scoreEl.offsetWidth;scoreEl.textContent=nextValue;scoreEl.classList.add("score-rise");
-  }else{scoreEl.textContent=nextValue;if(k==="scoreA"||k==="scoreB")scoreEl.classList.remove("score-rise");}
+  const scoreEl=$(map[k]);scoreEl.textContent=String(state[k]??0);
+  if(k==="scoreA"||k==="scoreB")scoreEl.classList.remove("score-rise");
  });
  $("dTitle").textContent=state.title||"ELP Sport";
  const layout={nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(state.layout||{})};if(Number(layout.nameWidth)===280)layout.nameWidth=340;
@@ -287,7 +289,7 @@ function render(s){
  const root=document.documentElement;
  root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
  const availableNameWidth=Math.max(100,Math.min(Number(layout.nameWidth)||280,(root.clientWidth||720)-170));
- document.querySelectorAll("#display .player-row").forEach(row=>{row.style.gridTemplateColumns=availableNameWidth+"px 54px 54px 54px";});
+ /* Biarkan grid kolom diatur CSS agar kolom riwayat tidak ter-reset setiap skor berubah. */
  document.querySelectorAll("#display .player-name").forEach(el=>{el.style.fontSize=(Number(layout.nameFont)||22)+"px";});
  document.querySelectorAll("#display .score-cell").forEach(el=>{el.style.fontSize=(Number(layout.scoreFont)||34)+"px";});
  
