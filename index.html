@@ -304,7 +304,7 @@ if(isDisplay||isSummary){render(initial);}
 $("loginBtn").onclick=async()=>{showErr("loginError","");try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){showErr("loginError","Login gagal: "+e.message);}};
 $("summaryLoginBtn").onclick=async()=>{showErr("summaryLoginError","");try{await auth.signInWithEmailAndPassword($("summaryEmail").value.trim(),$("summaryPassword").value);}catch(e){showErr("summaryLoginError","Login gagal: "+e.message);}};
 $("summaryLogoutBtn").onclick=()=>auth.signOut();
-$("summaryToggle").onclick=()=>change(s=>({...s,summaryVisible:s.summaryVisible!==true}));
+$("summaryToggle").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});
 auth.onAuthStateChanged(async user=>{if(isDisplay||isSummary)return;if(isSummaryControl){$("summaryLogin").classList.toggle("hidden",!!user);$("summaryPanel").classList.toggle("hidden",!user);if(user)$("summaryConnection").textContent="Terhubung — data hasil tersinkronisasi";return;}$("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);if(user){try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}}});
 $("logoutBtn").onclick=()=>auth.signOut();
 async function change(mutator){if(!auth.currentUser){showErr("appError","Silakan login terlebih dahulu.");return;}try{const snap=await ref.once("value");const current={...initial,...(snap.val()||{})};previous={...current};const next=mutator({...current});await ref.set(next);}catch(e){showErr("appError","Gagal menyimpan: "+e.message);}}
