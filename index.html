@@ -7,19 +7,19 @@
 <style>
 :root{--ink:#101820;--muted:#56616b;--line:#aab2b8;--blue:#1674c8;--red:#d93445;--gold:#ffca45}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
-body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode,#display{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode{min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important}body.display-mode{overflow:hidden!important}#display{position:relative;display:flex;min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden;background:transparent!important}#display .score-wrap{margin:0 auto!important;padding:0!important;width:fit-content!important;max-width:100%!important;filter:drop-shadow(0 5px 7px #0007)}
+body{background:#07111f;color:#fff}html.display-mode,html.display-mode body,body.display-mode{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode,#display{background:transparent!important;background-color:transparent!important}html.display-mode,html.display-mode body,body.display-mode{min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important}body.display-mode{overflow:hidden!important}#display{position:relative;display:flex;min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden;background:transparent!important}#display .score-wrap{margin:0 auto!important;padding:0!important;width:100%!important;max-width:620px!important;filter:drop-shadow(0 5px 7px #0007)}
 button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 15px;font-weight:700;cursor:pointer}
 .hidden{display:none!important}
 #display{min-height:0;height:auto;width:100%;display:flex;align-items:center;justify-content:center;padding:0;background:transparent!important}
-.score-wrap{width:fit-content;max-width:100%;filter:drop-shadow(0 5px 7px #0007);transform-origin:bottom center;opacity:1}
+.score-wrap{width:100%;max-width:620px;filter:drop-shadow(0 5px 7px #0007);transform-origin:bottom center;opacity:1}
 @keyframes overlay-enter{0%{transform:translateY(110%) scaleY(.72);opacity:0}65%{transform:translateY(-5%) scaleY(1.02);opacity:1}100%{transform:translateY(0) scaleY(1);opacity:1}}
 @keyframes overlay-exit{0%{transform:translateY(0) scaleY(1);opacity:1}100%{transform:translateY(110%) scaleY(.72);opacity:0}}
 #display .score-wrap.overlay-enter{animation:overlay-enter .38s cubic-bezier(.2,.75,.25,1) both}
 #display .score-wrap.overlay-exit{animation:overlay-exit .28s ease-in both}
 #display.overlay-hidden{visibility:hidden!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){#display .score-wrap.overlay-enter,#display .score-wrap.overlay-exit{animation-duration:.01ms!important}}
-.league-tag{display:inline-flex!important;align-items:center;width:fit-content!important;min-width:0!important;max-width:100%!important;height:32px;padding:0 20px;background:#e8edf0;color:#111820;font-size:clamp(12px,2vw,19px);font-weight:900;letter-spacing:.7px;border:1px solid #aab2b8;border-bottom:0;box-sizing:border-box}
-.scoreboard{width:fit-content;max-width:100%;overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
+.league-tag{display:inline-flex!important;align-items:center;width:auto!important;min-width:0!important;max-width:100%!important;height:32px;padding:0 20px;background:#e8edf0;color:#111820;font-size:clamp(12px,2vw,19px);font-weight:900;letter-spacing:.7px;border:1px solid #aab2b8;border-bottom:0;box-sizing:border-box}
+.scoreboard{width:100%;max-width:100%;overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
 .player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 170px))) 54px 54px 54px;align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
 .player-row:last-child{border-bottom:0}
 .player-name{display:flex;align-items:center;min-width:0;padding:0 10px;font-size:var(--name-font,22px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -112,10 +112,10 @@ body.display-mode {
 
 
 /* Kolom poin Set 1-5 menyatu dalam satu baris di samping total set */
-.player-row{column-gap:8px;grid-template-columns:minmax(0,var(--name-width,340px)) 38px 54px repeat(1,64px)!important}
+.player-row{width:100%;column-gap:6px;grid-template-columns:minmax(110px,1fr) 26px 42px 52px!important}
 .player-row .score-cell.points,.player-row .set-history-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums;min-width:0}
 .player-row .score-cell.points.active-set,.player-row .set-history-cell.active-set{background:linear-gradient(180deg,#ffe58a,#ffc72f)}
-@media(max-width:520px){.player-row{column-gap:5px;grid-template-columns:minmax(0,var(--name-width,340px)) 32px 48px repeat(1,58px)!important}.player-row .score-cell.points,.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}}
+@media(max-width:520px){.player-row{width:100%;column-gap:4px;grid-template-columns:minmax(100px,1fr) 24px 38px 46px!important}.player-row .score-cell.points,.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}}
 
 </style>
 </head>
@@ -274,7 +274,8 @@ function renderSetScores(s){
    cell.textContent=String(value);
    cell.classList.toggle("active-set",i===history.length);
   }
-  row.style.gridTemplateColumns="minmax(0,var(--name-width,340px)) 38px 54px repeat("+visibleCount+",64px)";
+  row.style.width="100%";
+  row.style.gridTemplateColumns="minmax(100px,1fr) 26px 42px repeat("+visibleCount+",minmax(38px,52px))";
  });
 }
 function render(s){
