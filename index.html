@@ -120,10 +120,10 @@ html.ticker-mode,html.ticker-mode body,body.ticker-mode{background:transparent!i
 .ticker-live{display:flex;align-items:center;gap:7px;margin-left:12px;color:#ffcf55;font-size:11px;font-weight:900;letter-spacing:1px;white-space:nowrap}
 .ticker-dot{width:8px;height:8px;border-radius:50%;background:#ffcf55;box-shadow:0 0 9px #ffcf55}
 .ticker-window{display:flex;align-items:center;flex:1;min-width:0;overflow:hidden;padding:0 12px}
-.ticker-track{display:flex;align-items:center;width:max-content;min-width:max-content;animation:ticker-scroll 24s linear infinite;will-change:transform}
+.ticker-track{display:flex;align-items:center;width:max-content;min-width:max-content;animation:ticker-scroll 24s linear infinite;animation-timing-function:linear;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden;}
 .ticker-copy{display:inline-flex;align-items:center;gap:30px;padding-right:30px;white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:.25px;color:#fff;text-shadow:0 1px 2px #0008}
 .ticker-separator{color:#ffcf55;font-size:18px}
-@keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes ticker-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 #tickerController{max-width:680px;margin:0 auto;padding:18px;color:#f4f7fb}
 .ticker-preview{margin-top:14px;border-radius:10px;overflow:hidden}
 </style>
@@ -270,7 +270,32 @@ function renderSummary(s){
  });
 }
 
-function renderTicker(s){const t={text:"SELAMAT DATANG DI ELP SPORT ◆ LIVE TABLE TENNIS",visible:false,textColor:"#ffffff",accent:"#ffcf55",background:"#0b2945",font:22,speed:"normal",...(s.ticker||{})};const duration=({slow:"38s",normal:"24s",fast:"14s"}[t.speed]||"24s");if(isTicker){$("tickerDisplay").classList.toggle("hidden",!t.visible);["tickerCopyA","tickerCopyB"].forEach(id=>{$(id).textContent=t.text;$ (id).style.color=t.textColor;$ (id).style.fontSize=(Number(t.font)||22)+"px";});$("tickerTrack").style.animationDuration=duration;const shell=$("tickerDisplay").querySelector(".ticker-shell");shell.style.background="linear-gradient(105deg,"+t.background+",#0d314e 55%,"+t.background+")";$("tickerDisplay").querySelector(".ticker-brand").style.background="linear-gradient(135deg,"+t.accent+",#ffe18a)";$("tickerDisplay").querySelector(".ticker-live").style.color=t.accent;$("tickerDisplay").querySelectorAll(".ticker-separator").forEach(el=>el.style.color=t.accent);}if(isTickerControl){$("tickerToggle").textContent=t.visible?"Sembunyikan running text":"Tampilkan running text";if(document.activeElement!==$("tickerText"))$("tickerText").value=t.text;["tickerTextColor","tickerAccent","tickerBackground","tickerFont","tickerSpeed"].forEach((id)=>$(id).value=({tickerTextColor:t.textColor,tickerAccent:t.accent,tickerBackground:t.background,tickerFont:t.font,tickerSpeed:t.speed})[id]);["tickerPreviewA","tickerPreviewB"].forEach(id=>{$(id).textContent=t.text;$(id).style.color=t.textColor;$(id).style.fontSize=(Number(t.font)||22)+"px";});$("tickerPreviewTrack").style.animationDuration=duration;const shell=$("tickerPanel").querySelector(".ticker-shell");shell.style.background="linear-gradient(105deg,"+t.background+",#0d314e 55%,"+t.background+")";$("tickerPanel").querySelector(".ticker-brand").style.background="linear-gradient(135deg,"+t.accent+",#ffe18a)";$("tickerPanel").querySelector(".ticker-live").style.color=t.accent;$("tickerPanel").querySelectorAll(".ticker-separator").forEach(el=>el.style.color=t.accent);}}
+function renderTicker(s){
+ const t={text:"SELAMAT DATANG DI ELP SPORT ◆ LIVE TABLE TENNIS",visible:false,textColor:"#ffffff",accent:"#ffcf55",background:"#0b2945",font:22,speed:"normal",...(s.ticker||{})};
+ const duration=({slow:"48s",normal:"32s",fast:"20s"}[t.speed]||"32s");
+ const setText=(el,value)=>{if(el&&el.textContent!==String(value))el.textContent=String(value);};
+ const setStyle=(el,key,value)=>{if(el&&el.style[key]!==String(value))el.style[key]=String(value);};
+ const paint=(root,trackId,aId,bId)=>{
+  if(!root)return;
+  const track=$(trackId),a=$(aId),b=$(bId);
+  [a,b].forEach(el=>{setText(el,t.text);setStyle(el,"color",t.textColor);setStyle(el,"fontSize",(Number(t.font)||22)+"px");});
+  setStyle(track,"animationDuration",duration);
+  const shell=root.querySelector(".ticker-shell");
+  setStyle(shell,"background","linear-gradient(105deg,"+t.background+",#0d314e 55%,"+t.background+")");
+  setStyle(root.querySelector(".ticker-brand"),"background","linear-gradient(135deg,"+t.accent+",#ffe18a)");
+  setStyle(root.querySelector(".ticker-live"),"color",t.accent);
+ };
+ if(isTicker){
+  $("tickerDisplay").classList.toggle("hidden",!t.visible);
+  paint($("tickerDisplay"),"tickerTrack","tickerCopyA","tickerCopyB");
+ }
+ if(isTickerControl){
+  $("tickerToggle").textContent=t.visible?"Sembunyikan running text":"Tampilkan running text";
+  if(document.activeElement!==$("tickerText"))$("tickerText").value=t.text;
+  ["tickerTextColor","tickerAccent","tickerBackground","tickerFont","tickerSpeed"].forEach(id=>$(id).value=({tickerTextColor:t.textColor,tickerAccent:t.accent,tickerBackground:t.background,tickerFont:t.font,tickerSpeed:t.speed})[id]);
+  paint($("tickerPanel"),"tickerPreviewTrack","tickerPreviewA","tickerPreviewB");
+ }
+}
 function render(s){
  state={...initial,...(s||{})};
  ["nameA","nameB","scoreA","scoreB","setsA","setsB"].forEach(k=>{
