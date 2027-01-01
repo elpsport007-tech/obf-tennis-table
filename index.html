@@ -232,7 +232,7 @@ const $=id=>document.getElementById(id);
 const pageMode=new URLSearchParams(location.search).get("mode")||"controller";
 const isDisplay=pageMode==="display",isSummary=pageMode==="summary",isSummaryControl=pageMode==="summary-control",isMainController=pageMode==="controller";
 document.documentElement.classList.toggle("display-mode",isDisplay||isSummary);document.body.classList.toggle("display-mode",isDisplay||isSummary);
-$("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
+$("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",!isMainController);
 function renderSummary(s){
  const visible=(isSummary&&s.summaryVisible!==false)||(isMainController&&s.summaryVisible===true);
  $("matchSummary").classList.toggle("hidden",!visible);
