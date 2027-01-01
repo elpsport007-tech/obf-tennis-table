@@ -112,10 +112,10 @@ body.display-mode {
 
 
 /* Kolom poin Set 1-5 menyatu dalam satu baris di samping total set */
-.player-row{grid-template-columns:minmax(0,var(--name-width,340px)) 38px 54px repeat(5,54px)!important}
+.player-row{column-gap:8px;grid-template-columns:minmax(0,var(--name-width,340px)) 38px 54px repeat(1,64px)!important}
 .player-row .score-cell.points,.player-row .set-history-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums;min-width:0}
 .player-row .score-cell.points.active-set,.player-row .set-history-cell.active-set{background:linear-gradient(180deg,#ffe58a,#ffc72f)}
-@media(max-width:520px){.player-row{grid-template-columns:minmax(0,var(--name-width,340px)) 32px 48px repeat(5,48px)!important}.player-row .score-cell.points,.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}}
+@media(max-width:520px){.player-row{column-gap:5px;grid-template-columns:minmax(0,var(--name-width,340px)) 32px 48px repeat(1,58px)!important}.player-row .score-cell.points,.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}}
 
 </style>
 </head>
@@ -253,27 +253,28 @@ function renderSummary(s){
 }
 function renderSetScores(s){
  const history=Array.isArray(s.setHistory)?s.setHistory:[];
+ const visibleCount=Math.min(5,history.length+1);
  [["A","dScoreA"],["B","dScoreB"]].forEach(([side,scoreId])=>{
   const score=$(scoreId),row=score.parentElement;
-  const values=[];
-  for(let i=0;i<5;i++){
-   if(i<history.length)values.push(Number(history[i]["score"+side])||0);
-   else if(i===history.length)values.push(Number(s["score"+side])||0);
-   else values.push(null);
-  }
-  score.textContent=values[0]===null?"—":String(values[0]);
+  score.textContent=String(history.length>0?(Number(history[0]["score"+side])||0):(Number(s["score"+side])||0));
   score.classList.toggle("active-set",history.length===0);
   for(let i=1;i<5;i++){
    let cell=row.querySelector('.set-history-cell[data-set-index="'+i+'"]');
+   if(i>=visibleCount){
+    if(cell)cell.remove();
+    continue;
+   }
    if(!cell){
     cell=document.createElement("div");
     cell.className="set-history-cell";
     cell.dataset.setIndex=String(i);
     row.appendChild(cell);
    }
+   const value=i<history.length?(Number(history[i]["score"+side])||0):(Number(s["score"+side])||0);
+   cell.textContent=String(value);
    cell.classList.toggle("active-set",i===history.length);
-   cell.textContent=values[i]===null?"—":String(values[i]);
   }
+  row.style.gridTemplateColumns="minmax(0,var(--name-width,340px)) 38px 54px repeat("+visibleCount+",64px)";
  });
 }
 function render(s){
