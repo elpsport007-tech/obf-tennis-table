@@ -20,7 +20,7 @@ button,input,select{font:inherit}button{border:0;border-radius:9px;padding:12px 
 @media(prefers-reduced-motion:reduce){#display .score-wrap.overlay-enter,#display .score-wrap.overlay-exit{animation-duration:.01ms!important}}
 .league-tag{display:inline-flex!important;align-items:center;width:auto!important;min-width:0!important;max-width:100%!important;height:32px;padding:0 20px;background:#e8edf0;color:#111820;font-size:clamp(12px,2vw,19px);font-weight:900;letter-spacing:.7px;border:1px solid #aab2b8;border-bottom:0;box-sizing:border-box}
 .scoreboard{width:100%;max-width:100%;overflow:hidden;border:1px solid #7d8992;background:var(--board-bg,#dce1e4);color:#111;border-radius:0 0 3px 3px}
-.player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 170px))) 54px 54px 54px;align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
+.player-row{height:clamp(48px,8.5vw,78px);display:grid;grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 210px))) 54px var(--set-col-width,64px) var(--point-col-width,72px);align-items:stretch;background:linear-gradient(180deg,#fff 0%,#e8ebed 52%,#c9ced2 100%);border-bottom:2px solid #89939a}
 .player-row:last-child{border-bottom:0}
 .player-name{display:flex;align-items:center;min-width:0;padding:0 10px;font-size:var(--name-font,22px);font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .serve{display:flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:50%;background:var(--serve-color,#ffca45);color:transparent;font-size:0;font-weight:900;border:0;box-sizing:border-box;align-self:center;margin:auto}
@@ -57,7 +57,7 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #39536f;
 .add{width:100%;background:#147fe8;color:white;font-size:22px;padding:14px}.sub{width:100%;margin-top:8px;background:#263b53;color:white}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{width:100%}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 #appError{color:#ff9ba4;font-size:13px;white-space:pre-wrap}
-@media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 170px))) 48px 48px 48px}.player-name{padding:0 7px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
+@media(max-width:520px){#display{padding:0!important;margin:0!important}.player-row{grid-template-columns:minmax(0,min(var(--name-width,280px),calc(100vw - 210px))) 48px var(--set-col-width,64px) var(--point-col-width,72px)}.player-name{padding:0 7px}.score-cell{border-left-width:1px}.players{gap:8px}.card{padding:14px}}
 
 /* DISPLAY TRANSPARENCY FIX: keep the page canvas clear; retain backgrounds only on score elements */
 html.display-mode,
@@ -307,7 +307,7 @@ function render(s){
  const layout={nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(state.layout||{})};if(Number(layout.nameWidth)===280)layout.nameWidth=340;
  $("dTitle").style.fontSize=(Number(layout.titleFont)||19)+"px";
  const root=document.documentElement;
- root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");
+ root.style.setProperty("--name-width",layout.nameWidth+"px");root.style.setProperty("--name-font",layout.nameFont+"px");root.style.setProperty("--score-font",layout.scoreFont+"px");root.style.setProperty("--set-col-width",Math.max(64,Math.ceil((Number(layout.scoreFont)||34)*1.35))+"px");root.style.setProperty("--point-col-width",Math.max(72,Math.ceil((Number(layout.scoreFont)||34)*1.55))+"px");
  const availableNameWidth=Math.max(100,Math.min(Number(layout.nameWidth)||280,(root.clientWidth||720)-170));
  /* Biarkan grid kolom diatur CSS agar kolom riwayat tidak ter-reset setiap skor berubah. */
  document.querySelectorAll("#display .player-name").forEach(el=>{el.style.fontSize=(Number(layout.nameFont)||22)+"px";});
