@@ -197,7 +197,7 @@ body.display-mode {
 </section>
 <script>
 /* Tampilkan halaman sesuai mode lebih dahulu, sebelum Firebase dimuat. */
-(()=>{const display=new URLSearchParams(location.search).get("mode")==="display";document.documentElement.classList.toggle("display-mode",display);document.body.classList.toggle("display-mode",display);const d=document.getElementById("display"),c=document.getElementById("controller");if(d)d.classList.toggle("hidden",!display);if(c)c.classList.toggle("hidden",display);})();
+(()=>{const mode=new URLSearchParams(location.search).get("mode")||"controller";const display=mode==="display",summary=mode==="summary";document.documentElement.classList.toggle("display-mode",display);document.body.classList.toggle("display-mode",display);document.body.classList.toggle("summary-mode",summary);const d=document.getElementById("display"),c=document.getElementById("controller"),m=document.getElementById("matchSummary");if(d)d.classList.toggle("hidden",!display);if(c)c.classList.toggle("hidden",display||summary);if(m)m.classList.toggle("hidden",!summary);})();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -221,11 +221,12 @@ const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0
 const initial={overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
 let state={...initial}, previous=null, controllerSwapped=false;
 const $=id=>document.getElementById(id);
-const isDisplay=new URLSearchParams(location.search).get("mode")==="display";
+const pageMode=new URLSearchParams(location.search).get("mode")||"controller";
+const isDisplay=pageMode==="display",isSummary=pageMode==="summary";
 document.documentElement.classList.toggle("display-mode",isDisplay);document.body.classList.toggle("display-mode",isDisplay);
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
 function renderSummary(s){
- const visible=s.summaryVisible===true;
+ const visible=isSummary||(!isDisplay&&s.summaryVisible===true);
  $("matchSummary").classList.toggle("hidden",!visible);
  if(!visible)return;
  const rows=$("summaryRows");rows.textContent="";
