@@ -111,12 +111,6 @@ body.display-mode {
 @media(max-width:420px){.summary-panel{padding:12px}.summary-table td.summary-blank{width:15%}.summary-table td:first-child,.summary-table td:last-child{width:27%}.summary-table td.summary-set{width:16%}}
 
 
-/* Kolom poin Set 1-5 menyatu dalam satu baris di samping total set */
-.player-row{width:100%;column-gap:6px;grid-template-columns:minmax(110px,1fr) 26px 42px 52px!important}
-.player-row .score-cell.points,.player-row .set-history-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums;min-width:0}
-.player-row .score-cell.points.active-set,.player-row .set-history-cell.active-set{background:linear-gradient(180deg,#ffe58a,#ffc72f)}
-@media(max-width:520px){.player-row{width:100%;column-gap:4px;grid-template-columns:minmax(100px,1fr) 24px 38px 46px!important}.player-row .score-cell.points,.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}}
-
 </style>
 </head>
 <body>
@@ -249,33 +243,6 @@ function renderSummary(s){
   if(item.winner==="A")left.innerHTML=racket+left.textContent;
   else if(item.winner==="B")right.innerHTML=right.textContent+racket;
   tr.append(left,blankA,set,blankB,right);rows.appendChild(tr);
- });
-}
-function renderSetScores(s){
- const history=Array.isArray(s.setHistory)?s.setHistory:[];
- const visibleCount=Math.min(5,history.length+1);
- [["A","dScoreA"],["B","dScoreB"]].forEach(([side,scoreId])=>{
-  const score=$(scoreId),row=score.parentElement;
-  score.textContent=String(history.length>0?(Number(history[0]["score"+side])||0):(Number(s["score"+side])||0));
-  score.classList.toggle("active-set",history.length===0);
-  for(let i=1;i<5;i++){
-   let cell=row.querySelector('.set-history-cell[data-set-index="'+i+'"]');
-   if(i>=visibleCount){
-    if(cell)cell.remove();
-    continue;
-   }
-   if(!cell){
-    cell=document.createElement("div");
-    cell.className="set-history-cell";
-    cell.dataset.setIndex=String(i);
-    row.appendChild(cell);
-   }
-   const value=i<history.length?(Number(history[i]["score"+side])||0):(Number(s["score"+side])||0);
-   cell.textContent=String(value);
-   cell.classList.toggle("active-set",i===history.length);
-  }
-  row.style.width="100%";
-  row.style.gridTemplateColumns="minmax(100px,1fr) 26px 42px repeat("+visibleCount+",minmax(38px,52px))";
  });
 }
 function render(s){
