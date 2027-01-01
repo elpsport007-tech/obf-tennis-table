@@ -115,7 +115,7 @@ body.display-mode {
 /* ELP SPORT RUNNING TEXT */
 html.ticker-mode,html.ticker-mode body,body.ticker-mode{background:transparent!important;background-color:transparent!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important;overflow:hidden!important}
 #tickerDisplay{width:100%;margin:0;padding:0;background:transparent!important;overflow:hidden}
-.ticker-shell{display:flex;align-items:center;width:100%;min-height:54px;height:auto;overflow:hidden;border-top:2px solid #e8b83f;border-bottom:2px solid #e8b83f;background:linear-gradient(105deg,rgba(5,20,39,.97),rgba(13,49,78,.94) 55%,rgba(5,20,39,.97));box-shadow:0 4px 14px #0008;color:#fff}
+.ticker-shell{display:flex;align-items:center;width:100%;min-height:54px;height:auto;box-sizing:border-box;overflow:hidden;border-top:2px solid #e8b83f;border-bottom:2px solid #e8b83f;background:linear-gradient(105deg,rgba(5,20,39,.97),rgba(13,49,78,.94) 55%,rgba(5,20,39,.97));box-shadow:0 4px 14px #0008;color:#fff}.ticker-shell,.ticker-window,.ticker-track,.ticker-copy{box-sizing:border-box}.ticker-track{flex:0 0 auto;gap:0;animation-timing-function:linear!important;animation-iteration-count:infinite;animation-fill-mode:both;transform:translate3d(0,0,0);}.ticker-copy{flex:0 0 auto;display:inline-flex;align-items:center;min-height:1em;padding:5px 30px 5px 0;line-height:1.25;white-space:nowrap;overflow:visible}
 .ticker-brand{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 16px;background:linear-gradient(135deg,#e9b83f,#ffe18a);color:#102238;font-size:clamp(13px,2vw,18px);font-weight:1000;letter-spacing:1px;white-space:nowrap}
 .ticker-live{display:flex;align-items:center;gap:7px;margin-left:12px;color:#ffcf55;font-size:11px;font-weight:900;letter-spacing:1px;white-space:nowrap}
 .ticker-dot{width:8px;height:8px;border-radius:50%;background:#ffcf55;box-shadow:0 0 9px #ffcf55}
@@ -271,16 +271,26 @@ function renderSummary(s){
 }
 
 function renderTicker(s){
- const t={text:"SELAMAT DATANG DI ELP SPORT ◆ LIVE TABLE TENNIS",visible:false,textColor:"#ffffff",accent:"#ffcf55",background:"#0b2945",font:22,speed:"normal",...(s.ticker||{})};
- const duration=({slow:"48s",normal:"32s",fast:"20s"}[t.speed]||"32s");
+ const t={...initial.ticker,...(s.ticker||{})};
+ const speedPx=({slow:38,normal:58,fast:82}[t.speed]||58);
  const setText=(el,value)=>{if(el&&el.textContent!==String(value))el.textContent=String(value);};
  const setStyle=(el,key,value)=>{if(el&&el.style[key]!==String(value))el.style[key]=String(value);};
  const paint=(root,trackId,aId,bId)=>{
   if(!root)return;
   const track=$(trackId),a=$(aId),b=$(bId);
-  [a,b].forEach(el=>{setText(el,t.text);setStyle(el,"color",t.textColor);setStyle(el,"fontSize",(Number(t.font)||22)+"px");});
-  setStyle(track,"animationDuration",duration);
+  const font=Math.max(14,Math.min(42,Number(t.font)||22));
+  [a,b].forEach(el=>{setText(el,t.text);setStyle(el,"color",t.textColor);setStyle(el,"fontSize",font+"px");});
   const shell=root.querySelector(".ticker-shell");
+  if(shell){
+   const requiredHeight=Math.ceil(font*1.55+22);
+   setStyle(shell,"minHeight",Math.max(54,requiredHeight)+"px");
+   setStyle(shell,"height","auto");
+   setStyle(shell,"alignItems","center");
+  }
+  if(track&&a){
+   const duration=Math.max(8,a.getBoundingClientRect().width/speedPx);
+   setStyle(track,"animationDuration",duration.toFixed(2)+"s");
+  }
   setStyle(shell,"background",t.background==="transparent"?"transparent":"linear-gradient(105deg,"+t.background+",#0d314e 55%,"+t.background+")");
   setStyle(root.querySelector(".ticker-brand"),"background","linear-gradient(135deg,"+t.accent+",#ffe18a)");
   setStyle(root.querySelector(".ticker-live"),"color",t.accent);
@@ -292,7 +302,8 @@ function renderTicker(s){
  if(isTickerControl){
   $("tickerToggle").textContent=t.visible?"Sembunyikan running text":"Tampilkan running text";
   if(document.activeElement!==$("tickerText"))$("tickerText").value=t.text;
-  ["tickerTextColor","tickerAccent","tickerBackground","tickerFont","tickerSpeed"].forEach(id=>{if($(id))$(id).value=({tickerTextColor:t.textColor,tickerAccent:t.accent,tickerBackground:t.background==="transparent"?"#0b2945":t.background,tickerFont:t.font,tickerSpeed:t.speed})[id];});if($("tickerBgMode"))$("tickerBgMode").value=t.background==="transparent"?"transparent":"solid";
+  ["tickerTextColor","tickerAccent","tickerBackground","tickerFont","tickerSpeed"].forEach(id=>{if($(id))$(id).value=({tickerTextColor:t.textColor,tickerAccent:t.accent,tickerBackground:t.background==="transparent"?"#0b2945":t.background,tickerFont:t.font,tickerSpeed:t.speed})[id];});
+  if($("tickerBgMode"))$("tickerBgMode").value=t.background==="transparent"?"transparent":"solid";
   paint($("tickerPanel"),"tickerPreviewTrack","tickerPreviewA","tickerPreviewB");
  }
 }
@@ -403,7 +414,7 @@ $("addA").onclick=()=>point(controllerSwapped?"B":"A",1);$("addB").onclick=()=>p
 $("saveNames").onclick=()=>change(s=>{const left=controllerSwapped?"B":"A",right=controllerSwapped?"A":"B";s["name"+left]=$("nameA").value.trim()||("PLAYER "+left);s["name"+right]=$("nameB").value.trim()||("PLAYER "+right);s.title=$("boardTitle").value.trim()||"ELP Sport";return s;});
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 // Tombol reset poin set lama dihapus; gunakan tombol nextSet untuk konfirmasi set berikutnya.
-$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})},summaryVisible:false,overlayVisible:true,ticker:{...(s.ticker||initial.ticker)}}));};
+$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...s,scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,setHistory:[],status:"MATCH IN PROGRESS",summaryVisible:false,overlayVisible:true}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("toggleOverlay").onclick=()=>change(s=>({...s,overlayVisible:s.overlayVisible===false}));
 
