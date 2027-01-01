@@ -101,7 +101,7 @@ body.display-mode {
 .summary-player{font-size:clamp(20px,4vw,30px);font-weight:900;overflow-wrap:anywhere}
 .summary-total{font-size:clamp(36px,7vw,58px);font-weight:1000;color:#ffcf55;line-height:1;font-variant-numeric:tabular-nums}
 .summary-table{width:100%;border-collapse:separate;border-spacing:10px 7px;table-layout:fixed}
-.summary-table th{display:none}
+.summary-table th{display:none}.summary-table th:nth-child(2){display:table-cell;height:34px;background:transparent;color:#ffcf55;font-size:clamp(17px,3vw,22px);font-weight:900;letter-spacing:1.5px;text-align:center}
 .summary-table td{height:clamp(42px,8vw,58px);text-align:center;background:#e8edf2;color:#101820;font-size:clamp(20px,4vw,30px);font-weight:900;font-variant-numeric:tabular-nums}
 .summary-table td:first-child{border-radius:9px;width:42%}.summary-table td:last-child{border-radius:9px;width:42%}
 .summary-table td.summary-set{width:16%;background:#ffca45;color:#111;font-size:clamp(24px,4.2vw,34px)}
@@ -140,7 +140,7 @@ body.display-mode {
    <div class="summary-player" id="summaryNameB">PLAYER B</div>
   </div>
   <table class="summary-table">
-   <thead><tr><th></th><th></th><th></th></tr></thead>
+   <thead><tr><th></th><th>SET</th><th></th></tr></thead>
    <tbody id="summaryRows"></tbody>
   </table>
   <div class="summary-footer">ELP SPORT • TABLE TENNIS</div>
