@@ -195,9 +195,17 @@ body.display-mode {
   <p class="muted">Set dimenangkan pada 11 poin dengan selisih minimal 2. Pertandingan best of 5 (3 set kemenangan).</p></div>
  </div><p id="appError"></p>
 </section>
+
+<section id="summaryController" class="hidden" style="max-width:680px;margin:0 auto;padding:18px;color:#f4f7fb">
+ <h1>🏓 ELP Sport — Kontrol Hasil Pertandingan</h1>
+ <p class="muted">Pengontrol ini terpisah dari pengontrol papan skor. Nama pemain dan hasil setiap set mengikuti data pertandingan utama secara otomatis.</p>
+ <div id="summaryLogin" class="card"><h2>Login pengontrol hasil</h2><label>Email</label><input id="summaryEmail" type="email" autocomplete="username" placeholder="Email Firebase"><label>Password</label><input id="summaryPassword" type="password" autocomplete="current-password" placeholder="Password Firebase"><button id="summaryLoginBtn" class="primary" style="width:100%;margin-top:14px">Login</button><p id="summaryLoginError" class="muted"></p></div>
+ <div id="summaryPanel" class="card hidden"><div class="row"><div><b>Status koneksi</b><div class="muted" id="summaryConnection">Menghubungkan…</div></div><button id="summaryLogoutBtn" class="secondary">Keluar</button></div><h2>Kontrol tampilan hasil</h2><p class="muted">Data hasil diambil otomatis dari pertandingan utama. Tombol ini hanya mengatur apakah rangkuman ditampilkan atau disembunyikan.</p><button id="summaryToggle" class="primary" style="width:100%">Tampilkan hasil pertandingan</button><p class="muted" id="summaryStateText"></p></div>
+ <p id="summaryAppError"></p>
+</section>
 <script>
 /* Tampilkan halaman sesuai mode lebih dahulu, sebelum Firebase dimuat. */
-(()=>{const mode=new URLSearchParams(location.search).get("mode")||"controller";const display=mode==="display",summary=mode==="summary";document.documentElement.classList.toggle("display-mode",display);document.body.classList.toggle("display-mode",display);document.body.classList.toggle("summary-mode",summary);const d=document.getElementById("display"),c=document.getElementById("controller"),m=document.getElementById("matchSummary");if(d)d.classList.toggle("hidden",!display);if(c)c.classList.toggle("hidden",display||summary);if(m)m.classList.toggle("hidden",!summary);})();
+(()=>{const mode=new URLSearchParams(location.search).get("mode")||"controller";const display=mode==="display",summary=mode==="summary",summaryControl=mode==="summary-control";document.documentElement.classList.toggle("display-mode",display||summary);document.body.classList.toggle("display-mode",display||summary);document.body.classList.toggle("summary-mode",summary);const d=document.getElementById("display"),c=document.getElementById("controller"),m=document.getElementById("matchSummary"),sc=document.getElementById("summaryController");if(d)d.classList.toggle("hidden",!display);if(c)c.classList.toggle("hidden",!(!display&&!summary&&!summaryControl));if(m)m.classList.toggle("hidden",!summary);if(sc)sc.classList.toggle("hidden",!summaryControl);})();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -222,11 +230,11 @@ const initial={overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,sc
 let state={...initial}, previous=null, controllerSwapped=false;
 const $=id=>document.getElementById(id);
 const pageMode=new URLSearchParams(location.search).get("mode")||"controller";
-const isDisplay=pageMode==="display",isSummary=pageMode==="summary";
+const isDisplay=pageMode==="display",isSummary=pageMode==="summary",isSummaryControl=pageMode==="summary-control",isMainController=pageMode==="controller";
 document.documentElement.classList.toggle("display-mode",isDisplay);document.body.classList.toggle("display-mode",isDisplay);
 $("display").classList.toggle("hidden",!isDisplay);$("controller").classList.toggle("hidden",isDisplay);
 function renderSummary(s){
- const visible=isSummary||(!isDisplay&&s.summaryVisible===true);
+ const visible=isSummary||(isMainController&&s.summaryVisible===true);
  $("matchSummary").classList.toggle("hidden",!visible);
  if(!visible)return;
  const rows=$("summaryRows");rows.textContent="";
@@ -267,9 +275,9 @@ function render(s){
  if(scoreWrap){const shown=state.overlayVisible!==false;const displayRoot=$("display");const wasShown=displayRoot.dataset.overlayShown!=="false";
   if(shown){displayRoot.classList.remove("overlay-hidden");scoreWrap.classList.remove("overlay-exit");if(!wasShown){scoreWrap.classList.remove("overlay-enter");void scoreWrap.offsetWidth;scoreWrap.classList.add("overlay-enter");}displayRoot.dataset.overlayShown="true";}
   else if(wasShown){scoreWrap.classList.remove("overlay-enter");scoreWrap.classList.add("overlay-exit");displayRoot.dataset.overlayShown="false";scoreWrap.onanimationend=()=>{if(displayRoot.dataset.overlayShown==="false")displayRoot.classList.add("overlay-hidden");};}
-  if(!isDisplay){$("toggleOverlay").textContent=shown?"Sembunyikan Overlay":"Tampilkan Overlay";$("toggleOverlay").classList.toggle("primary",shown);}}
+  if(isMainController){$("toggleOverlay").textContent=shown?"Sembunyikan Overlay":"Tampilkan Overlay";$("toggleOverlay").classList.toggle("primary",shown);}}
  if(scoreWrap)scoreWrap.style.width="max-content";if(scoreBoard)scoreBoard.style.width="max-content";
- if(!isDisplay){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;$("titleFont").value=layout.titleFont;}
+ if(isMainController){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;$("titleFont").value=layout.titleFont;}
  const t={...defaultTheme,...(state.theme||{})};
  root.style.setProperty("--row-bg",t.row);root.style.setProperty("--board-bg",t.board||defaultTheme.board);root.style.setProperty("--name-text",t.name);
  root.style.setProperty("--points-bg",t.points);root.style.setProperty("--points-text",t.pointsText);
@@ -288,16 +296,20 @@ function render(s){
   if(document.activeElement!==$("nameA"))$("nameA").value=state["name"+leftSide];
   if(document.activeElement!==$("nameB"))$("nameB").value=state["name"+rightSide];
   if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
-  $("showSummary").textContent=state.summaryVisible?"Sembunyikan Rangkuman":"Tampilkan Rangkuman Pertandingan";
+ 
  }
  renderSummary(state);
- renderSetScores(state);
+ if(isSummaryControl){$("summaryToggle").textContent=state.summaryVisible?"Sembunyikan hasil pertandingan":"Tampilkan hasil pertandingan";$("summaryStateText").textContent=state.summaryVisible?"Rangkuman sedang ditampilkan.":"Rangkuman sedang disembunyikan.";}
+ if(typeof renderSetScores==="function")renderSetScores(state);
 }
 ref.on("value",snap=>{if(snap.exists()){render(snap.val());if(!isDisplay)$("connection").textContent="Terhubung — skor tersinkronisasi";}else if(!isDisplay){$("connection").textContent="Database siap; membuat pertandingan baru…";}});
 function showErr(el,msg){$(el).textContent=msg;}
-if(isDisplay){render(initial);}
+if(isDisplay||isSummary){render(initial);}
 $("loginBtn").onclick=async()=>{showErr("loginError","");try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){showErr("loginError","Login gagal: "+e.message);}};
-auth.onAuthStateChanged(async user=>{if(isDisplay)return;$("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);if(user){try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}}});
+$("summaryLoginBtn").onclick=async()=>{showErr("summaryLoginError","");try{await auth.signInWithEmailAndPassword($("summaryEmail").value.trim(),$("summaryPassword").value);}catch(e){showErr("summaryLoginError","Login gagal: "+e.message);}};
+$("summaryLogoutBtn").onclick=()=>auth.signOut();
+$("summaryToggle").onclick=()=>change(s=>({...s,summaryVisible:s.summaryVisible!==true}));
+auth.onAuthStateChanged(async user=>{if(isDisplay||isSummary)return;if(isSummaryControl){$("summaryLogin").classList.toggle("hidden",!!user);$("summaryPanel").classList.toggle("hidden",!user);if(user)$("summaryConnection").textContent="Terhubung — data hasil tersinkronisasi";return;}$("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);if(user){try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}}});
 $("logoutBtn").onclick=()=>auth.signOut();
 async function change(mutator){if(!auth.currentUser){showErr("appError","Silakan login terlebih dahulu.");return;}try{const snap=await ref.once("value");const current={...initial,...(snap.val()||{})};previous={...current};const next=mutator({...current});await ref.set(next);}catch(e){showErr("appError","Gagal menyimpan: "+e.message);}}
 function serviceFor(s){
@@ -332,7 +344,7 @@ $("nextSet").onclick=()=>change(s=>{
  if(setWinner==="A")s.setsA=(Number(s.setsA)||0)+1;else s.setsB=(Number(s.setsB)||0)+1;
  const finished=s.setsA>=3||s.setsB>=3;
  s.pendingSetWinner=null;
- if(finished)s.summaryVisible=true;
+ 
  // Setelah set penentu kemenangan dikonfirmasi, poin dikembalikan ke 0-0.
  s.scoreA=0;s.scoreB=0;
  if(finished){s.status="MATCH FINISHED";return s;}
@@ -347,7 +359,7 @@ $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;awa
 $("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})}}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("toggleOverlay").onclick=()=>change(s=>({...s,overlayVisible:s.overlayVisible===false}));
-$("showSummary").onclick=()=>change(s=>({...s,summaryVisible:s.summaryVisible!==true}));
+
 $("saveColors").onclick=()=>change(s=>({...s,theme:{row:$("colorRow").value,board:$("colorBoard").value,name:$("colorName").value,points:$("colorPoints").value,pointsText:$("colorPointsText").value,sets:$("colorSets").value,setsText:$("colorSetsText").value,serve:$("colorServe").value,title:$("colorTitle").value,titleText:$("colorTitleText").value}}));
 $("saveLayout").onclick=()=>change(s=>({...s,layout:{nameWidth:Number($("nameWidth").value),nameFont:Number($("nameFont").value),scoreFont:Number($("scoreFont").value),titleFont:Number($("titleFont").value)}}));
 $("swap").onclick=()=>{controllerSwapped=!controllerSwapped;render(state);};
