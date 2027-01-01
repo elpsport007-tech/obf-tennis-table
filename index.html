@@ -403,7 +403,7 @@ $("addA").onclick=()=>point(controllerSwapped?"B":"A",1);$("addB").onclick=()=>p
 $("saveNames").onclick=()=>change(s=>{const left=controllerSwapped?"B":"A",right=controllerSwapped?"A":"B";s["name"+left]=$("nameA").value.trim()||("PLAYER "+left);s["name"+right]=$("nameB").value.trim()||("PLAYER "+right);s.title=$("boardTitle").value.trim()||"ELP Sport";return s;});
 $("undo").onclick=async()=>{if(previous){const p={...previous};previous=null;await ref.set(p);}else showErr("appError","Belum ada perubahan yang bisa di-undo.");};
 // Tombol reset poin set lama dihapus; gunakan tombol nextSet untuk konfirmasi set berikutnya.
-$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})},summaryVisible:false,overlayVisible:true}));};
+$("resetMatch").onclick=()=>{if(confirm("Reset seluruh skor dan set pertandingan?"))change(s=>({...initial,nameA:s.nameA,nameB:s.nameB,title:s.title||"ELP Sport",theme:{...defaultTheme,...(s.theme||{})},layout:{nameWidth:340,nameFont:22,scoreFont:34,titleFont:19,...(s.layout||{})},summaryVisible:false,overlayVisible:true,ticker:s.ticker||initial.ticker}));};
 $("serve").onclick=()=>change(s=>{const next=s.serve==="A"?"B":"A";return {...s,serve:next,gameStartServer:next};});
 $("toggleOverlay").onclick=()=>change(s=>({...s,overlayVisible:s.overlayVisible===false}));
 
