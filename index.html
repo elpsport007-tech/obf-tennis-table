@@ -111,17 +111,15 @@ body.display-mode {
 @media(max-width:420px){.summary-panel{padding:12px}.summary-table td.summary-blank{width:15%}.summary-table td:first-child,.summary-table td:last-child{width:27%}.summary-table td.summary-set{width:16%}}
 
 
-/* Riwayat poin setiap set pada display dan pengontrol */
-.set-history-wrap{width:100%;margin-top:6px;overflow:hidden;border:1px solid #758391;background:#101f32;color:#fff;border-radius:0 0 5px 5px}
-.set-history-title{text-align:center;padding:5px 4px;background:#24364a;color:#ffcf55;font-size:10px;font-weight:900;letter-spacing:1.5px}
-.set-history-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-variant-numeric:tabular-nums}
-.set-history-table th{background:#dce3e9;color:#253445;font-size:clamp(9px,1.5vw,12px);padding:5px 2px;border:1px solid #9aa8b5}
-.set-history-table td{background:#f2f5f7;color:#111820;font-size:clamp(12px,2vw,17px);font-weight:900;padding:5px 2px;border:1px solid #aab4bd}
-.set-history-table th:first-child,.set-history-table td:first-child{width:28%;text-align:left;padding-left:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.set-history-table .active-set{background:#ffdf78;color:#111}
-.controller-history{margin-top:12px;border-radius:10px}
-.controller-history .set-history-title{font-size:12px}
-.controller-history .set-history-table th,.controller-history .set-history-table td{padding:8px 3px}
+/* Skor set berjajar langsung di samping poin utama; tanpa judul kolom */
+.player-row{grid-template-columns:minmax(0,var(--name-width,340px)) 38px 54px repeat(5,54px)!important}
+.player-row .set-history-cell{display:flex;align-items:center;justify-content:center;border-left:2px solid #aab2b8;background:linear-gradient(180deg,#fff,#d7dce0);font-size:var(--score-font,34px);font-weight:900;font-variant-numeric:tabular-nums;min-width:0}
+.player-row .set-history-cell.active-set{background:linear-gradient(180deg,#ffe58a,#ffc72f)}
+.player-row .score-cell.points{min-width:54px}
+.controller-set-history{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;margin-top:5px}
+.controller-set-history span{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:3px 5px;border-radius:5px;background:#263b53;color:#fff;font-size:13px;font-weight:800}
+.controller-set-history span.active-set{background:#ffca45;color:#111}
+@media(max-width:520px){.player-row{grid-template-columns:minmax(0,var(--name-width,340px)) 32px 48px repeat(5,48px)!important}.player-row .set-history-cell{font-size:clamp(16px,4vw,30px)}.player-row .score-cell.points{min-width:48px}}
 
 </style>
 </head>
@@ -139,7 +137,6 @@ body.display-mode {
     <div class="serve off" id="dServeB"></div><div class="score-cell sets" id="dSetsB">0</div><div class="score-cell points" id="dScoreB">0</div>
    </div>
   </div>
-  <div id="displaySetScores" class="set-history-wrap"></div>
  </div>
 </section>
 
@@ -201,7 +198,6 @@ body.display-mode {
    <div class="playerbox"><h2 id="cNameB">PLAYER B</h2><div class="scoreline"><div class="bigscore" id="cScoreB">0</div><span class="control-serve off" id="cServeB"></span></div><button class="add" id="addB">+1</button><button class="sub" id="minusB">−1</button></div>
   </div>
   <div class="set-summary"><div class="set-box"><span>SET A</span><b id="cSetsA">0</b></div><div class="set-box"><span>SET B</span><b id="cSetsB">0</b></div><div class="set-target">Target: 11 poin</div></div>
-  <div id="controllerSetScores" class="set-history-wrap controller-history"></div>
   <div class="actions"><button id="undo" class="secondary">↶ Undo</button><button id="nextSet" class="primary" disabled>Set Berikutnya</button></div>
   <div class="actions"><button id="serve" class="secondary">Pindah servis</button><button id="swap" class="secondary">Tukar sisi</button></div>
   <div class="actions"><button id="resetMatch" class="danger">Reset pertandingan</button></div>
@@ -261,34 +257,26 @@ function renderSummary(s){
 }
 function renderSetScores(s){
  const history=Array.isArray(s.setHistory)?s.setHistory:[];
- const currentIndex=Math.min(history.length,4);
- const makeTable=(targetId,leftName,rightName,leftKey,rightKey)=>{
-  const host=$(targetId);if(!host)return;
-  host.textContent="";
-  const title=document.createElement("div");title.className="set-history-title";title.textContent="HASIL POIN SET";
-  const table=document.createElement("table");table.className="set-history-table";
-  const head=document.createElement("tr");
-  const first=document.createElement("th");first.textContent="PEMAIN";head.appendChild(first);
-  for(let i=0;i<5;i++){const th=document.createElement("th");th.textContent="SET "+(i+1);if(i===currentIndex)th.className="active-set";head.appendChild(th);}
-  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
-  const body=document.createElement("tbody");
-  [[leftName,leftKey],[rightName,rightKey]].forEach(([name,key])=>{
-   const tr=document.createElement("tr");const label=document.createElement("td");label.textContent=name||"PLAYER";tr.appendChild(label);
-   for(let i=0;i<5;i++){
-    const td=document.createElement("td");
-    if(i<history.length)td.textContent=String(Number(history[i][key])||0);
-    else if(i===history.length)td.textContent=String(Number(s[key])||0);
-    else td.textContent="—";
-    if(i===currentIndex)td.className="active-set";
-    tr.appendChild(td);
-   }
-   body.appendChild(tr);
+ const rows=[["A","dNameA","dServeA","dSetsA","dScoreA"],["B","dNameB","dServeB","dSetsB","dScoreB"]];
+ rows.forEach(([side,nameId,serveId,setsId,scoreId])=>{
+  const name=$(nameId),serve=$(serveId),sets=$(setsId),score=$(scoreId),row=name.parentElement;
+  row.querySelectorAll(".set-history-cell").forEach(el=>el.remove());
+  history.slice(0,4).forEach(item=>{
+   const cell=document.createElement("div");cell.className="set-history-cell";cell.textContent=String(Number(item["score"+side])||0);
+   row.insertBefore(cell,score);
   });
-  table.appendChild(body);host.append(title,table);
- };
- makeTable("displaySetScores",s.nameA,s.nameB,"scoreA","scoreB");
+  row.appendChild(score);
+  row.style.gridTemplateColumns="minmax(0,var(--name-width,340px)) 38px 54px repeat("+Math.max(1,history.length+1)+",54px)";
+ });
  const left=controllerSwapped?"B":"A",right=controllerSwapped?"A":"B";
- makeTable("controllerSetScores",s["name"+left],s["name"+right],"score"+left,"score"+right);
+ [["A",left],["B",right]].forEach(([box,side])=>{
+  const score=$("cScore"+box);if(!score)return;
+  const line=score.parentElement;
+  let strip=line.querySelector(".controller-set-history");
+  if(!strip){strip=document.createElement("div");strip.className="controller-set-history";line.appendChild(strip);}
+  strip.textContent="";
+  history.slice(0,4).forEach(item=>{const chip=document.createElement("span");chip.textContent=String(Number(item["score"+side])||0);strip.appendChild(chip);});
+ });
 }
 function render(s){
  state={...initial,...(s||{})};
