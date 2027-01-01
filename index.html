@@ -192,6 +192,7 @@ body.display-mode {
   <div class="actions"><button id="serve" class="secondary">Pindah servis</button><button id="swap" class="secondary">Tukar sisi</button></div>
   <div class="actions"><button id="resetMatch" class="danger">Reset pertandingan</button></div>
   <div class="actions"><button id="toggleOverlay" class="primary" style="width:100%">Sembunyikan Overlay</button></div>
+  <div class="card"><h2>Display hasil pertandingan</h2><p class="muted">Tampilkan rangkuman hasil pertandingan atau kembali ke papan skor langsung.</p><button id="toggleSummary" class="primary" style="width:100%">Tampilkan hasil pertandingan</button></div>
   <p class="muted">Set dimenangkan pada 11 poin dengan selisih minimal 2. Pertandingan best of 5 (3 set kemenangan).</p></div>
  </div><p id="appError"></p>
 </section>
@@ -271,7 +272,7 @@ function render(s){
  if(scoreWrap){const shown=state.overlayVisible!==false;const displayRoot=$("display");const wasShown=displayRoot.dataset.overlayShown!=="false";
   if(shown){displayRoot.classList.remove("overlay-hidden");scoreWrap.classList.remove("overlay-exit");if(!wasShown){scoreWrap.classList.remove("overlay-enter");void scoreWrap.offsetWidth;scoreWrap.classList.add("overlay-enter");}displayRoot.dataset.overlayShown="true";}
   else if(wasShown){scoreWrap.classList.remove("overlay-enter");scoreWrap.classList.add("overlay-exit");displayRoot.dataset.overlayShown="false";scoreWrap.onanimationend=()=>{if(displayRoot.dataset.overlayShown==="false")displayRoot.classList.add("overlay-hidden");};}
-  if(isMainController){$("toggleOverlay").textContent=shown?"Sembunyikan Overlay":"Tampilkan Overlay";$("toggleOverlay").classList.toggle("primary",shown);}}
+  if(isMainController){$("toggleOverlay").textContent=shown?"Sembunyikan Overlay":"Tampilkan Overlay";$("toggleOverlay").classList.toggle("primary",shown);$("toggleSummary").textContent=state.summaryVisible===true?"Sembunyikan hasil pertandingan":"Tampilkan hasil pertandingan";}}
  if(scoreWrap)scoreWrap.style.width="max-content";if(scoreBoard)scoreBoard.style.width="max-content";
  if(isMainController){$("nameWidth").value=layout.nameWidth;$("nameFont").value=layout.nameFont;$("scoreFont").value=layout.scoreFont;$("titleFont").value=layout.titleFont;}
  const t={...defaultTheme,...(state.theme||{})};
@@ -304,7 +305,7 @@ if(isDisplay||isSummary){render(initial);}
 $("loginBtn").onclick=async()=>{showErr("loginError","");try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){showErr("loginError","Login gagal: "+e.message);}};
 $("summaryLoginBtn").onclick=async()=>{showErr("summaryLoginError","");try{await auth.signInWithEmailAndPassword($("summaryEmail").value.trim(),$("summaryPassword").value);}catch(e){showErr("summaryLoginError","Login gagal: "+e.message);}};
 $("summaryLogoutBtn").onclick=()=>auth.signOut();
-$("summaryToggle").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});
+$("summaryToggle").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});$("toggleSummary").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});
 auth.onAuthStateChanged(async user=>{if(isDisplay||isSummary)return;if(isSummaryControl){$("summaryLogin").classList.toggle("hidden",!!user);$("summaryPanel").classList.toggle("hidden",!user);if(user)$("summaryConnection").textContent="Terhubung — data hasil tersinkronisasi";return;}$("login").classList.toggle("hidden",!!user);$("panel").classList.toggle("hidden",!user);if(user){try{const snap=await ref.once("value");if(!snap.exists())await ref.set(initial);}catch(e){showErr("appError","Tidak dapat mengakses database: "+e.message);}}});
 $("logoutBtn").onclick=()=>auth.signOut();
 async function change(mutator){if(!auth.currentUser){showErr("appError","Silakan login terlebih dahulu.");return;}try{const snap=await ref.once("value");const current={...initial,...(snap.val()||{})};previous={...current};const next=mutator({...current});await ref.set(next);}catch(e){showErr("appError","Gagal menyimpan: "+e.message);}}
