@@ -283,9 +283,9 @@ function render(s){
  root.style.setProperty("--points-bg",t.points);root.style.setProperty("--points-text",t.pointsText);
  root.style.setProperty("--sets-bg",t.sets);root.style.setProperty("--sets-text",t.setsText);
  root.style.setProperty("--serve-color",t.serve);root.style.setProperty("--title-bg",t.title);root.style.setProperty("--title-text",t.titleText);
- if(!isDisplay){const ids={row:"colorRow",board:"colorBoard",name:"colorName",points:"colorPoints",pointsText:"colorPointsText",sets:"colorSets",setsText:"colorSetsText",serve:"colorServe",title:"colorTitle",titleText:"colorTitleText"};for(const [k,id] of Object.entries(ids))$(id).value=t[k];}
+ if(isMainController){const ids={row:"colorRow",board:"colorBoard",name:"colorName",points:"colorPoints",pointsText:"colorPointsText",sets:"colorSets",setsText:"colorSetsText",serve:"colorServe",title:"colorTitle",titleText:"colorTitleText"};for(const [k,id] of Object.entries(ids))$(id).value=t[k];}
  $("dServeA").classList.toggle("off",state.serve!=="A");$("dServeB").classList.toggle("off",state.serve!=="B");
- if(!isDisplay){
+ if(isMainController){
   const leftSide=controllerSwapped?"B":"A", rightSide=controllerSwapped?"A":"B";
   $("cNameA").textContent=state["name"+leftSide];$("cNameB").textContent=state["name"+rightSide];
   $("cScoreA").textContent=state["score"+leftSide];$("cScoreB").textContent=state["score"+rightSide];
@@ -302,7 +302,7 @@ function render(s){
  if(isSummaryControl){$("summaryToggle").textContent=state.summaryVisible?"Sembunyikan hasil pertandingan":"Tampilkan hasil pertandingan";$("summaryStateText").textContent=state.summaryVisible?"Rangkuman sedang ditampilkan.":"Rangkuman sedang disembunyikan.";}
  if(typeof renderSetScores==="function")renderSetScores(state);
 }
-ref.on("value",snap=>{if(snap.exists()){render(snap.val());if(!isDisplay)$("connection").textContent="Terhubung — skor tersinkronisasi";}else if(!isDisplay){$("connection").textContent="Database siap; membuat pertandingan baru…";}});
+ref.on("value",snap=>{if(snap.exists()){render(snap.val());if(isMainController)$("connection").textContent="Terhubung — skor tersinkronisasi";if(isSummaryControl)$("summaryConnection").textContent="Terhubung — data hasil tersinkronisasi";}else if(isMainController){$("connection").textContent="Database siap; membuat pertandingan baru…";}else if(isSummaryControl){$("summaryConnection").textContent="Menunggu data pertandingan utama…";}});
 function showErr(el,msg){$(el).textContent=msg;}
 if(isDisplay||isSummary){render(initial);}
 $("loginBtn").onclick=async()=>{showErr("loginError","");try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){showErr("loginError","Login gagal: "+e.message);}};
