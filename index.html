@@ -147,18 +147,18 @@ html.ticker-mode,html.ticker-mode body,body.ticker-mode{background:transparent!i
 
 <section id="matchSummary" class="hidden" aria-label="Rangkuman pertandingan">
  <div class="summary-panel">
-  <div class="summary-kicker">ELP SPORT • MATCH RESULTS</div>
+  <div class="summary-kicker">MATCH RESULTS</div>
   <div class="summary-heading">HASIL PERTANDINGAN</div>
   <div class="summary-scoreline">
    <div class="summary-player" id="summaryNameA">PLAYER A</div>
    <div class="summary-total" id="summaryTotal">0 - 0</div>
    <div class="summary-player" id="summaryNameB">PLAYER B</div>
   </div>
-  <div class="summary-set-heading">SET</div>
+  <div class="summary-set-heading">GAMES</div>
   <table class="summary-table">
    <tbody id="summaryRows"></tbody>
   </table>
-  <div class="summary-footer">ELP SPORT • TABLE TENNIS</div>
+  <div class="summary-footer" id="summarySportLabel">TABLE TENNIS</div>
  </div>
 </section>
 
@@ -202,7 +202,7 @@ html.ticker-mode,html.ticker-mode body,body.ticker-mode{background:transparent!i
    <div class="playerbox"><h2 id="cNameA">PLAYER A</h2><div class="scoreline"><div class="bigscore" id="cScoreA">0</div><span class="control-serve" id="cServeA"></span></div><button class="add" id="addA">+1</button><button class="sub" id="minusA">−1</button></div>
    <div class="playerbox"><h2 id="cNameB">PLAYER B</h2><div class="scoreline"><div class="bigscore" id="cScoreB">0</div><span class="control-serve off" id="cServeB"></span></div><button class="add" id="addB">+1</button><button class="sub" id="minusB">−1</button></div>
   </div>
-  <div class="set-summary"><div class="set-box"><span>SET A</span><b id="cSetsA">0</b></div><div class="set-box"><span>SET B</span><b id="cSetsB">0</b></div><div class="set-target">Target: 11 poin</div></div>
+  <div class="set-summary"><div class="set-box"><span>GAMES A</span><b id="cSetsA">0</b></div><div class="set-box"><span>GAMES B</span><b id="cSetsB">0</b></div><div class="set-target">Target: 11 poin</div></div>
   <div class="actions"><button id="undo" class="secondary">↶ Undo</button><button id="nextSet" class="primary" disabled>Set Berikutnya</button></div>
   <div class="actions"><button id="serve" class="secondary">Pindah servis</button><button id="swap" class="secondary">Tukar sisi</button></div>
   <div class="actions"><button id="resetMatch" class="danger">Reset pertandingan</button></div>
@@ -219,7 +219,7 @@ html.ticker-mode,html.ticker-mode body,body.ticker-mode{background:transparent!i
  <h1>🏓 ELP Sport — Kontrol Hasil Pertandingan</h1>
  <p class="muted">Pengontrol ini terpisah dari pengontrol papan skor. Nama pemain dan hasil setiap set mengikuti data pertandingan utama secara otomatis.</p>
  <div id="summaryLogin" class="card"><h2>Login pengontrol hasil</h2><label>Email</label><input id="summaryEmail" type="email" autocomplete="username" placeholder="Email Firebase"><label>Password</label><input id="summaryPassword" type="password" autocomplete="current-password" placeholder="Password Firebase"><button id="summaryLoginBtn" class="primary" style="width:100%;margin-top:14px">Login</button><p id="summaryLoginError" class="muted"></p></div>
- <div id="summaryPanel" class="card hidden"><div class="row"><div><b>Status koneksi</b><div class="muted" id="summaryConnection">Menghubungkan…</div></div><button id="summaryLogoutBtn" class="secondary">Keluar</button></div><h2>Kontrol tampilan hasil</h2><p class="muted">Data hasil diambil otomatis dari pertandingan utama. Tombol ini hanya mengatur apakah rangkuman ditampilkan atau disembunyikan.</p><button id="summaryToggle" class="primary" style="width:100%">Tampilkan hasil pertandingan</button><p class="muted" id="summaryStateText"></p></div>
+ <div id="summaryPanel" class="card hidden"><div class="row"><div><b>Status koneksi</b><div class="muted" id="summaryConnection">Menghubungkan…</div></div><button id="summaryLogoutBtn" class="secondary">Keluar</button></div><h2>Kontrol tampilan hasil</h2><p class="muted">Data hasil diambil otomatis dari pertandingan utama. Tombol ini hanya mengatur apakah rangkuman ditampilkan atau disembunyikan.</p><label>Nama olahraga pada display</label><input id="summarySportInput" type="text" maxlength="40" placeholder="Contoh: TABLE TENNIS"><button id="summarySportSave" class="secondary" style="width:100%;margin:8px 0 14px">Simpan nama olahraga</button><button id="summaryToggle" class="primary" style="width:100%">Tampilkan hasil pertandingan</button><p class="muted" id="summaryStateText"></p></div>
  <p id="summaryAppError"></p>
 </section>
 <script>
@@ -245,7 +245,7 @@ const auth=firebase.auth(), db=firebase.database();
 const roomId=(new URLSearchParams(location.search).get("room")||"utama").trim().replace(/[^a-zA-Z0-9_-]/g,"").slice(0,32)||"utama";
 const ref=db.ref(roomId==="utama"?"scoreboard":"scoreboard/"+roomId);
 const defaultTheme={row:"#e8ebed",board:"#dce1e4",name:"#111111",points:"#d7dce0",pointsText:"#111111",sets:"#ffc72f",setsText:"#151515",serve:"#111111",title:"#e8edf0",titleText:"#111820"};
-const initial={ticker:{text:"SELAMAT DATANG DI ELP SPORT ◆ LIVE TABLE TENNIS ◆ DUKUNG TERUS CHANNEL ELP SPORT",visible:false,textColor:"#ffffff",accent:"#ffcf55",background:"#0b2945",font:22,speed:"normal"},overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
+const initial={sportLabel:"TABLE TENNIS",ticker:{text:"SELAMAT DATANG DI ELP SPORT ◆ LIVE TABLE TENNIS ◆ DUKUNG TERUS CHANNEL ELP SPORT",visible:false,textColor:"#ffffff",accent:"#ffcf55",background:"#0b2945",font:22,speed:"normal"},overlayVisible:true,nameA:"PLAYER A",nameB:"PLAYER B",scoreA:0,scoreB:0,setsA:0,setsB:0,serve:"A",gameStartServer:"A",pendingSetWinner:null,theme:defaultTheme,status:"MATCH IN PROGRESS",title:"ELP Sport",layout:{nameWidth:280,nameFont:22,scoreFont:34,titleFont:19}};
 let state={...initial}, previous=null, controllerSwapped=false;
 const $=id=>document.getElementById(id);
 const pageMode=new URLSearchParams(location.search).get("mode")||"controller";
@@ -345,7 +345,7 @@ function render(s){
   $("cServeA").classList.toggle("off",state.serve!==leftSide);$("cServeB").classList.toggle("off",state.serve!==rightSide);
   $("cSetsA").textContent=state["sets"+leftSide];$("cSetsB").textContent=state["sets"+rightSide];
   $("nextSet").disabled=!state.pendingSetWinner||state.status==="MATCH FINISHED";
-  $("nextSet").textContent=state.pendingSetWinner?"Konfirmasi set berikutnya":"Set Berikutnya";
+  $("nextSet").textContent=state.pendingSetWinner?"Konfirmasi game berikutnya":"Game Berikutnya";
   if(document.activeElement!==$("nameA"))$("nameA").value=state["name"+leftSide];
   if(document.activeElement!==$("nameB"))$("nameB").value=state["name"+rightSide];
   if(document.activeElement!==$("boardTitle"))$("boardTitle").value=state.title||"ELP Sport";
@@ -361,7 +361,7 @@ if(isDisplay||isSummary||isTicker){render(initial);}
 $("loginBtn").onclick=async()=>{showErr("loginError","");try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){showErr("loginError","Login gagal: "+e.message);}};
 $("summaryLoginBtn").onclick=async()=>{showErr("summaryLoginError","");try{await auth.signInWithEmailAndPassword($("summaryEmail").value.trim(),$("summaryPassword").value);}catch(e){showErr("summaryLoginError","Login gagal: "+e.message);}};
 $("summaryLogoutBtn").onclick=()=>auth.signOut();
-$("summaryToggle").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});$("toggleSummary").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});
+$("summaryToggle").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});$("summarySportSave").onclick=()=>change(s=>({...s,sportLabel:$("summarySportInput").value.trim().toUpperCase()||"TABLE TENNIS"}));$("toggleSummary").onclick=()=>change(s=>{const show=s.summaryVisible!==true;return {...s,summaryVisible:show,overlayVisible:!show};});
 
 $("tickerLoginBtn").onclick=async()=>{showErr("tickerLoginError","");try{await auth.signInWithEmailAndPassword($("tickerEmail").value.trim(),$("tickerPassword").value);}catch(e){showErr("tickerLoginError","Login gagal: "+e.message);}};
 $("tickerLogoutBtn").onclick=()=>auth.signOut();
@@ -386,7 +386,7 @@ function point(side,delta){change(s=>{
  const hasWinner=(s.scoreA>=11||s.scoreB>=11)&&Math.abs(s.scoreA-s.scoreB)>=2;
  if(hasWinner){
   s.pendingSetWinner=s.scoreA>s.scoreB?"A":"B";
-  s.status="SET FINISHED — tekan Set Berikutnya";
+  s.status="GAME FINISHED — tekan Game Berikutnya";
  }else{
   s.pendingSetWinner=null;
   s.status="MATCH IN PROGRESS";
